@@ -1,0 +1,19 @@
+# the game itself is never stored in the repository
+*.elf
+*.bin
+*.iso
+*.cso
+*.prx
+*.pkg
+*.PBP
+*.at3
+*.pmf
+
+# generated from the binary by tools/split.py
+/asm/
+
+# build output
+/build/
+__pycache__/
+*.pyc
+.venv/

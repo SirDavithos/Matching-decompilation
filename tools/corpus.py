@@ -41,6 +41,13 @@ CORPUS = [
     # --- two zero stores + return self --------------------------------------
     (0x0015568, "struct P { int a; int b; };\n"
                 "struct P *func_00015568(struct P *p) { p->a = 0; p->b = 0; return p; }\n"),
+    # --- 14 instructions: a call, FPU conversion, callee-saved register -----
+    (0x0003394, "extern float func_003370(void);\n"
+                "int func_00003394(int unused, int n)\n"
+                "{ return (int)((float)n * func_003370()); }\n"),
+    (0x00033F4, "extern float func_003370(void);\n"
+                "int func_000033F4(int unused, int n)\n"
+                "{ return (int)((float)n / func_003370()); }\n"),
 ]
 
 FLAGS = ["-O2", "-Os", "-O1", "-O3"]

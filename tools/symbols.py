@@ -292,7 +292,7 @@ def main(argv):
     pretty = {}
     func_starts = {start for start, _ in funcs}
     for start in func_starts:
-        symbols[start] = "func_%08X" % start
+        symbols[start] = "func_%06X" % start
 
     def name_string(addr, text_):
         symbols.setdefault(addr, "str_%08X" % addr)
@@ -305,7 +305,7 @@ def main(argv):
         if addr in string_at:
             name_string(addr, string_at[addr])
         elif addr in func_starts:
-            symbols.setdefault(addr, "func_%08X" % addr)
+            symbols.setdefault(addr, "func_%06X" % addr)
         elif locate.find(addr) is elf["shdrs"][1]:
             symbols.setdefault(addr, "jtbl_%08X" % addr)
         else:

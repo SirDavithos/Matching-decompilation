@@ -38,6 +38,8 @@ HEADER = """\
 
 
 def label(vram):
+    # Same spelling as the disassembly (rabbitizer prints `func_%06X`), so
+    # names read from asm/text.s can be pasted straight into C.
     return "func_%06X" % vram
 
 

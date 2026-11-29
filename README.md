@@ -20,6 +20,7 @@ with the original toolchain produces the exact same executable.
 | **G1 container** | The ELF is fully described by its own section table: rebuilding it from `config/sections.json` reproduces the file byte for byte. | **PASS** |
 | **G2 `.text`** | All 515,222 instructions disassemble to GNU as source that reassembles to the original 2,060,888 bytes. | **PASS** |
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
+| **G4 toolchain** | 15 of 15 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0 -O2 -G0`. | **PASS** |
 
 ```
 $ python tools/verify.py
@@ -41,8 +42,9 @@ symbols        text 9017, rodata 30954, data 12130, bss 0, outside 0
 ```
 
 The foundation is therefore provably correct: the container model is complete
-and the disassembly is lossless. Matching C functions against this baseline is
-the next phase.
+and the disassembly is lossless, and the compiler that built the game is known
+and reproduces small functions byte for byte. Scaling up the C reconstruction
+is the next phase.
 
 ---
 
@@ -74,7 +76,7 @@ work without any linker script.
 
 ### Compiler
 
-Established from the CRT prologue at `0x0FC1F8`, which calls:
+The CRT prologue at `0x0FC1F8` reports two version numbers:
 
 ```asm
 lui   $v0, 0x602
@@ -86,14 +88,54 @@ jal   sceKernelSetCompilerVersion      ; 0x00030306  -> GCC 3.3.6
 ori   $a0, $v0, 0x306
 ```
 
-* **GCC 3.3.6 + Allegrex**, PSP SDK 6.02.0010.
-* Built with **`-G0`**: not a single `gp`-relative load or store in 2 MB.
-* Hardware single-precision FPU in use (10,724 `cop1` instructions), no
-  general VFPU codegen — but `.text` does contain **147 hand-written VFPU
-  instructions** (unaligned copy loops built from `lwr`/`lwl` + `mtv` + `sv.q`).
+The `3.3.6` is a **GCC-compatibility number**, not the compiler that built the
+game. Stage 4 established the real one by measurement:
+
+> **The game was built with SN Systems' `pspsnc` 1.2.7503.0** (SNC C/C++ for
+> PSP, from proDG), not with psp-gcc.
+
+Three independent signals, each reproduced by `pspsnc` and by no build of
+psp-gcc:
+
+| Signal | Target | psp-gcc 3.3.3 | pspsnc 1.2.7503 |
+|---|---|---|---|
+| `ins` / `ext` | 100 / 45 | never emitted (`srl`+`andi`) | yes |
+| `li` of a small positive | `ori $r,$0,K` ×38,014 (vs 3,796 `addiu`, all negative) | always `addiu` | `ori` |
+| `return ptr[i]` | base in `$a1`, `sll` between `lui`/`addiu` | base in `$v0` | exact match |
+| `p->a=0; p->b=0; return p` | `sw; sw; jr; move` | `move; sw; jr; sw` | exact match |
+
+The `ori` case is not the assembler: Sony's own binutils 2.14+allegrex (`as` in
+the psp-gcc tarball) also expands `li` to `addiu`. SNC emits `ori` itself.
+
+Other target facts:
+
+* **`-G0`**: not a single `gp`-relative load or store in 2 MB.
+* Hardware single-precision FPU (10,724 `cop1` instructions), no general VFPU
+  codegen — but `.text` contains **147 hand-written VFPU instructions**
+  (unaligned copy loops built from `lwr`/`lwl` + `mtv` + `sv.q`).
 * **No exceptions**: no `.eh_frame`, no `gcc_except_table`, no `_Z` symbols.
-* No `SPECIAL2` instructions at all (no `madd`/`msub`).
-* `jal` delay slots are filled ~92% of the time — normal GCC 3.3 scheduling.
+* Allegrex codegen in use: `seb` 83, `seh` 31, `min` 119, `max` 57, `ins` 100,
+  `ext` 45, `movz` 55, `movn` 91, `madd` 2.
+* `jal` delay slots are filled ~92% of the time.
+
+### Stage 4 result: 15/15
+
+`tools/corpus.py` compiles a set of tiny, unambiguous functions and compares the
+result byte for byte. With `pspsnc -O2` every one matches:
+
+```
+$ python tools/corpus.py
+0000128C  PASS  -O2    00001280  PASS  -O2    00001AA04  PASS  -O2
+0001255C  PASS  -O2    00001B2C  PASS  -O2    00001B348  PASS  -O2
+00013FA0  PASS  -O2    000062AC  PASS  -O2    00001AE4   PASS  -O2
+00014160  PASS  -O2    000105B8  PASS  -O2    00015568   PASS  -O2
+00014D28  PASS  -O2    00019EF8  PASS  -O2
+                       00019F00  PASS  -O2
+15 passed, 0 failed of 15
+```
+
+The same corpus scores 4/15 with psp-gcc 3.3.3. Byte-identical matching is
+therefore possible, and the toolchain question is settled.
 
 ---
 
@@ -105,6 +147,9 @@ tools/split.py     .text -> asm/text.s (linear, pseudo-instructions disabled)
 tools/check.py     byte comparison with a first-difference report
 tools/symbols.py   symbol map and function boundaries
 tools/verify.py    runs G1 and G2 end to end
+tools/match.py     compile one C function and compare it with the target
+tools/corpus.py    the 15-function Stage 4 regression set
+tools/normli.py    rewrite psp-gcc's `li` to the encoding the target uses
 config/sections.json   frozen description of the 55 sections + module/stub data
 config/functions.txt   6,391 function boundaries (start, size)
 config/symbols.txt     52,101 symbols, derived from relocations and strings
@@ -123,8 +168,13 @@ binary. `python tools/split.py` regenerates it in about a second.
 * `psp-as` and `psp-objcopy` from [pspdev](https://pspdev.github.io/installation.html).
   Only binutils is used — its codegen is irrelevant here, since G2 is pure
   reassembly.
+* The matching compiler: `pspsnc` 1.2.7503.0 from
+  [decompme/compilers](https://github.com/decompme/compilers/releases/download/compilers/pspsnc_1.2.7503.0.tar.gz),
+  unpacked to `/opt/pspsnc`, run under Wine (`wine`, `wine32:i386`, `wine64`
+  from apt). It is a 32-bit Windows binary.
 * On Windows the assembler is invoked through WSL (`Ubuntu-24.04`, root).
-  Override with `PSP_WSL_DISTRO`, `PSP_WSL_USER`, `PSP_AS`, `PSP_OBJCOPY`.
+  Override with `PSP_WSL_DISTRO`, `PSP_WSL_USER`, `PSP_AS`, `PSP_OBJCOPY`,
+  and `PSP_CC` (`snc` default, `gcc` for the ruled-out psp-gcc path).
 
 ## Usage
 
@@ -132,9 +182,13 @@ binary. `python tools/split.py` regenerates it in about a second.
 cp /path/to/decrypted/EBOOT.BIN pkon.elf   # 4,019,632-byte ELF, not committed
 python tools/prx.py info pkon.elf          # section/import report
 python tools/verify.py --split             # G1 + G2
+python tools/corpus.py                     # Stage 4 regression: expect 15/15
+python tools/match.py 0x00015568 src/probe_015568.c --all --show
 ```
 
 `verify.py` regenerates `asm/text.s` when it is missing; `--split` forces it.
+`match.py` prints the first differing words and, with `--show`, both
+disassemblies.
 
 ---
 
@@ -146,12 +200,12 @@ python tools/verify.py --split             # G1 + G2
 | 1 | G1 — byte-identical container rebuild | done |
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
-| 4 | First matched functions. Toolchain: GCC 3.3.6 + Allegrex via [decomp.me](https://decomp.me) (platform `psp`), then a local build | next |
-| 5 | Scale up, subsystem by subsystem | |
+| 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 15/15 probe functions byte-identical | done |
+| 5 | Scale up, subsystem by subsystem | next |
 
-Stage 4 is the real go/no-go: if GCC 3.3.6 cannot reproduce a small function
-exactly, the compiler identification is wrong and everything downstream
-changes. Everything before it is deterministic and already proven.
+Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
+so a function can be matched by writing C and running one command. Everything
+before it is deterministic and already proven.
 
 ---
 

@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Stage 4 go/no-go: match a corpus of tiny, unambiguous functions.
+
+Each entry is (address, source).  The C is the most obvious reading of the
+target instruction sequence, so a mismatch here means the compiler (or its
+default flags) is wrong, not the C.
+
+    python tools/corpus.py            # run everything, print a scoreboard
+    python tools/corpus.py 0x128C     # one entry, with the diff
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import match
+
+CORPUS = [
+    # --- forced codegen: a single return value, nothing to schedule ---------
+    (0x00128C, "int func_0000128C(void) { return 0x40; }\n"),
+    (0x001255C, "int func_0001255C(void) { return 1; }\n"),
+    (0x0013FA0, "int func_00013FA0(void) { return 0x44; }\n"),
+    (0x0014160, "int func_00014160(void) { return 0xA5; }\n"),
+    (0x0014D28, "int func_00014D28(void) { return 0x9A; }\n"),
+    (0x0019EF8, "int func_00019EF8(int x) { return x + 0x30; }\n"),
+    (0x0019F00, "int func_00019F00(int x) { return x + 0x40; }\n"),
+    (0x001280, "void *func_00001280(void) { return (void *)0x2293CC; }\n"),
+    (0x0001B2C, "extern char str_002699C4[];\n"
+                "void *func_00001B2C(void) { return str_002699C4; }\n"),
+    # --- empty bodies -------------------------------------------------------
+    (0x00062AC, "void func_000062AC(void) { }\n"),
+    (0x00105B8, "void func_000105B8(void) { }\n"),
+    # --- one byte store: tests the andi + delay slot ------------------------
+    (0x001AA04, "void func_0001AA04(char *p, unsigned char v) { p[0xC] = v; }\n"),
+    (0x0001B348, "void func_0001B348(char *p, unsigned char v) { p[0x88] = v; }\n"),
+    # --- table access: the case that already failed -------------------------
+    (0x0001AE4, "extern void *ptr_0025CCE8[];\n"
+                "void *func_00001AE4(int i) { return ptr_0025CCE8[i]; }\n"),
+    # --- two zero stores + return self --------------------------------------
+    (0x0015568, "struct P { int a; int b; };\n"
+                "struct P *func_00015568(struct P *p) { p->a = 0; p->b = 0; return p; }\n"),
+]
+
+FLAGS = ["-O2", "-Os", "-O1", "-O3"]
+
+
+def main(argv):
+    only = int(argv[1], 16) if len(argv) > 1 else None
+    passed = failed = 0
+    for addr, source in CORPUS:
+        if only is not None and addr != only:
+            continue
+        size = match.function_size(addr)
+        expected = match.target_bytes(addr, size)
+        hit = None
+        best = None
+        for flags in FLAGS:
+            try:
+                actual = match.build(addr, size, source, flags)
+            except SystemExit:
+                continue
+            if actual == expected:
+                hit = flags
+                break
+            n = sum(1 for i in range(0, min(len(actual), len(expected)), 4)
+                    if actual[i:i + 4] != expected[i:i + 4])
+            if best is None or n < best[1]:
+                best = (flags, n)
+        if hit:
+            passed += 1
+            print("%08X  PASS  %s" % (addr, hit))
+        else:
+            failed += 1
+            print("%08X  FAIL  best %s, %d/%d differ"
+                  % (addr, best[0] if best else "-", best[1] if best else size // 4,
+                     size // 4))
+            if only is not None:
+                match.report(addr, size, expected,
+                             match.build(addr, size, source, best[0]))
+    if only is None:
+        print("\n%d passed, %d failed of %d"
+              % (passed, failed, passed + failed))
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

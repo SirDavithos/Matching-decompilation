@@ -33,7 +33,7 @@ import prx
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORK = ROOT / "build" / "_match"
 
-DEFAULT_FLAGS = ["-O2", "-O3", "-O1", "-O4"]
+DEFAULT_FLAGS = ["-O2", "-O2 -Xsched=1", "-O3", "-O3 -Xsched=1", "-O1"]
 SNC = "/opt/pspsnc/pspsnc.exe"
 WINEPREFIX = "/root/.wine-psp"
 

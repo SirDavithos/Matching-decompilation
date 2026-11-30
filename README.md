@@ -20,7 +20,7 @@ with the original toolchain produces the exact same executable.
 | **G1 container** | The ELF is fully described by its own section table: rebuilding it from `config/sections.json` reproduces the file byte for byte. | **PASS** |
 | **G2 `.text`** | All 515,222 instructions disassemble to GNU as source that reassembles to the original 2,060,888 bytes. | **PASS** |
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
-| **G4 toolchain** | 17 of 17 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0 -O2 -G0`. | **PASS** |
+| **G4 toolchain** | 18 of 18 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
 ```
 $ python tools/verify.py
@@ -118,25 +118,27 @@ Other target facts:
   `ext` 45, `movz` 55, `movn` 91, `madd` 2.
 * `jal` delay slots are filled ~92% of the time.
 
-### Stage 4 result: 17/17
+### Stage 4 result: 18/18
 
 `tools/corpus.py` compiles a set of unambiguous functions and compares the
-result byte for byte. With `pspsnc -O2` every one matches:
+result byte for byte. Every one matches:
 
 ```
 $ python tools/corpus.py
-0000128C  PASS  -O2    00001280  PASS  -O2    00001AA04  PASS  -O2
-0001255C  PASS  -O2    00001B2C  PASS  -O2    00001B348  PASS  -O2
-00013FA0  PASS  -O2    000062AC  PASS  -O2    00001AE4   PASS  -O2
-00014160  PASS  -O2    000105B8  PASS  -O2    00015568   PASS  -O2
-00014D28  PASS  -O2    00019EF8  PASS  -O2    00003394   PASS  -O2
-                       00019F00  PASS  -O2    000033F4   PASS  -O2
-17 passed, 0 failed of 17
+0000128C  PASS  -O2            00001280  PASS  -O2
+0001255C  PASS  -O2            00001B2C  PASS  -O2
+00013FA0  PASS  -O2            000062AC  PASS  -O2
+00014160  PASS  -O2            000105B8  PASS  -O2
+00014D28  PASS  -O2            0001AA04  PASS  -O2
+00019EF8  PASS  -O2            0001B348  PASS  -O2
+00019F00  PASS  -O2            00001AE4  PASS  -O2
+00015568  PASS  -O2            00003394  PASS  -O2
+000033F4  PASS  -O2            00004D5C  PASS  -O2 -Xsched=1
+18 passed, 0 failed of 18
 ```
 
-Ten are 2–6 instruction leaves; the last two are 14 instructions each with a
-call, a float conversion and a callee-saved register, which is what makes this
-a scaling result rather than a toy one:
+Most are 2–6 instruction leaves. The 14-instruction pair has a call, a float
+conversion and a callee-saved register:
 
 ```c
 extern float func_003370(void);
@@ -146,6 +148,44 @@ int func_00003394(int unused, int n) { return (int)((float)n * func_003370()); }
 The same corpus scores 10/17 with psp-gcc 3.3.3, and the seven it misses
 include every function with a call, a table index or two stores. Byte-identical
 matching is therefore possible, and the toolchain question is settled.
+
+### Stage 5 result: 0x4D5C
+
+The first function well past the corpus is `func_00004D5C`, 22 instructions
+with a rotated loop, a call and three callee-saved registers:
+
+```c
+extern void func_0F2C90(int, int);
+void func_00004D5C(int *p)
+{
+    int i;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    for (i = 0; i < 1; i++) {
+        func_0F2C90(p[5], 3);
+        p[5] = 0;
+        p++;
+    }
+}
+```
+
+With the default `-O2` the loop body matches but the scheduler hoists the three
+zero stores into the register-save slots of the prologue. `-Xsched=1` keeps the
+prologue in source order and reproduces the function exactly:
+
+```
+$ python tools/match.py 0x4D5C src/probe_04D5C.c --flags "-O2 -Xsched=1" --show
+00004D5C  88 bytes  (22 instructions)
+  -O2 -Xsched=1
+    MATCH
+```
+
+`-Xsched` is an SNC control variable (`sched0`/`sched2` appear in its built-in
+`-O` presets; level 1 is not a preset). It is therefore a **per-object build
+flag**, not a source construct: `func_00001AE4` in the corpus matches only at
+the default `-Xsched=2`, so the retail build did not use one setting for the
+whole module. `match.py` now tries `-O2` and `-O2 -Xsched=1` by default.
 
 ---
 
@@ -192,8 +232,8 @@ binary. `python tools/split.py` regenerates it in about a second.
 cp /path/to/decrypted/EBOOT.BIN pkon.elf   # 4,019,632-byte ELF, not committed
 python tools/prx.py info pkon.elf          # section/import report
 python tools/verify.py --split             # G1 + G2
-python tools/corpus.py                     # Stage 4 regression: expect 17/17
-python tools/match.py 0x00015568 src/probe_015568.c --all --show
+python tools/corpus.py                     # regression: expect 18/18
+python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
 `verify.py` regenerates `asm/text.s` when it is missing; `--split` forces it.
@@ -210,8 +250,8 @@ disassemblies.
 | 1 | G1 — byte-identical container rebuild | done |
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
-| 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 17/17 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem | next |
+| 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 18/18 probe functions byte-identical | done |
+| 5 | Scale up, subsystem by subsystem. First result: `func_00004D5C` (22 instructions, loop + call) matches at `-O2 -Xsched=1`, so the scheduler level is a per-object build flag | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

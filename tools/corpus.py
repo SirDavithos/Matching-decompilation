@@ -48,22 +48,32 @@ CORPUS = [
     (0x00033F4, "extern float func_003370(void);\n"
                 "int func_000033F4(int unused, int n)\n"
                 "{ return (int)((float)n / func_003370()); }\n"),
+    # --- 22 instructions: a rotated loop, a call, three callee-saved regs ---
+    # This one only matches with the scheduler at level 1 (see README Stage 5).
+    (0x0004D5C, "extern void func_0F2C90(int, int);\n"
+                "void func_00004D5C(int *p)\n"
+                "{\n    int i;\n\n    p[2] = 0;\n    p[3] = 0;\n    p[4] = 0;\n"
+                "    for (i = 0; i < 1; i++) {\n"
+                "        func_0F2C90(p[5], 3);\n        p[5] = 0;\n        p++;\n"
+                "    }\n}\n", ["-O2 -Xsched=1"]),
 ]
 
-FLAGS = ["-O2", "-Os", "-O1", "-O3"]
+FLAGS = ["-O2", "-O2 -Xsched=1", "-O3", "-O1"]
 
 
 def main(argv):
     only = int(argv[1], 16) if len(argv) > 1 else None
     passed = failed = 0
-    for addr, source in CORPUS:
+    for entry in CORPUS:
+        addr, source = entry[0], entry[1]
+        flagsets = entry[2] if len(entry) > 2 else FLAGS
         if only is not None and addr != only:
             continue
         size = match.function_size(addr)
         expected = match.target_bytes(addr, size)
         hit = None
         best = None
-        for flags in FLAGS:
+        for flags in flagsets:
             try:
                 actual = match.build(addr, size, source, flags)
             except SystemExit:

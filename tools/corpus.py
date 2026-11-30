@@ -84,6 +84,14 @@ CORPUS = [
     # --- float table lookup, 8-byte stride, scaled by 1/8 -------------------
     (0x0003370, "extern float str_00269FD0[];\n"
                 "float func_00003370(int i) { return str_00269FD0[i * 2] * 0.125f; }\n"),
+    # --- the same `lui; jr; addiu` shape in the later region -----------------
+    (0x00E3330, "void *func_000E3330(void) { return (void *)0x2E4E80; }\n"),
+    (0x00E6BEC, "void *func_000E6BEC(void) { return (void *)0x01EBA8; }\n"),
+    (0x00E99BC, "void *func_000E99BC(void) { return (void *)0x2A73F0; }\n"),
+    (0x00EEC78, "void *func_000EEC78(void) { return (void *)0x011800; }\n"),
+    (0x0102C34, "void *func_00102C34(void) { return (void *)0x2C88B0; }\n"),
+    (0x0144580, "void *func_00144580(void) { return (void *)0x010264; }\n"),
+    (0x014EDB0, "void *func_0014EDB0(void) { return (void *)0x2EA50C; }\n"),
 ]
 
 FLAGS = ["-O2", "-O2 -Xsched=1", "-O3", "-O1"]

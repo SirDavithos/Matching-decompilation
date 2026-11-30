@@ -28,3 +28,13 @@ void *func_00001ED0(int i) { return ptr_002D8BF0[i]; }
 void *func_00001EE8(int i) { return ptr_002D8C3C[i]; }
 void *func_00001F00(int i) { return ptr_002D8C88[i]; }
 void *func_00001F18(int i) { return ptr_002D8DFC[i]; }
+
+/* The same three-instruction shape (`lui; jr; addiu`) in the later region,
+ * where the address has no readable symbol. */
+void *func_000E3330(void) { return (void *)0x2E4E80; }
+void *func_000E6BEC(void) { return (void *)0x01EBA8; }
+void *func_000E99BC(void) { return (void *)0x2A73F0; }
+void *func_000EEC78(void) { return (void *)0x011800; }
+void *func_00102C34(void) { return (void *)0x2C88B0; }
+void *func_00144580(void) { return (void *)0x010264; }
+void *func_0014EDB0(void) { return (void *)0x2EA50C; }

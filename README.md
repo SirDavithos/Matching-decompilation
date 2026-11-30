@@ -266,26 +266,38 @@ level 2, the mid-file loop wants level 1. That is consistent with a per-object
 or per-source-file setting, but a second level-1 function outside `0x4Dxx`
 would be needed to prove it.
 
-### Stage 5 batch: 119 accessors
+### Stage 5 batches: 119 accessors and 207 leaves
 
-The two-instruction accessor shape is everywhere: a `lw`/`sw`/`lb`/`lbu`/`lh`/
-`lhu`/`sh`/`sb` at a fixed offset from `$a0`, with `jr $ra` in the other slot.
-Scanning all 6,391 functions for that shape finds 121 candidates. Writing each
-as a typed pointer (`int *p`, `unsigned char *p`, ...) matches 119 of them at
-`-O2`. The two misses, `func_00094454` (16-bit store at offset 74) and
-`func_001313E8` (byte store at offset 45), do not come from this shape.
+Two shapes cover most of the two-instruction functions.
 
-`src/accessors.c` holds all 119, one per `//@ XXXXXX` marker, and
-`tools/batch.py` compiles each on its own so they cannot affect each other:
+**Accessors.** A `lw`/`sw`/`lb`/`lbu`/`lh`/`lhu`/`sh`/`sb` at a fixed offset
+from `$a0`, with `jr $ra` in the other slot. Scanning all 6,391 functions finds
+121 candidates. Writing each as a typed pointer (`int *p`, `unsigned char *p`,
+...) matches 119 at `-O2`. The two misses, `func_00094454` (16-bit store at
+offset 74) and `func_001313E8` (byte store at offset 45), do not come from this
+shape.
+
+**Leaves.** Empty bodies (`jr $ra; nop`, 144 of them), constant returns
+(`jr $ra; ori $v0,$zero,K`), `return a + K`, identity (`return p`), float field
+loads/stores (`lwc1`/`swc1`) and `return 0.0f` (`mtc1 $zero,$f0`). 207 match.
+Nine `return 0` functions encode as `addu $v0,$zero,$zero` rather than `or`;
+pspsnc emits `or` for every C spelling tried, so they are left out.
+
+`src/accessors.c` and `src/leaves.c` hold the functions, one per `//@ XXXXXX`
+marker, and `tools/batch.py` compiles each on its own so they cannot affect
+each other:
 
 ```
 $ python tools/batch.py src/accessors.c
 119 passed, 0 failed of 119
+$ python tools/batch.py src/leaves.c
+207 passed, 0 failed of 207
 ```
 
-That is 160 matched functions in total (41 curated + 119 accessors), all
-byte-identical. The next shapes worth batching are the `lui`/`addiu` pairs with
-a non-zero low half and the one-store-plus-`return p` forms.
+That is **355 unique functions** matched byte for byte (41 curated + 119
+accessors + 207 leaves, minus the 12 that appear in more than one set). The
+next shapes worth batching are the `lui`/`addiu` pairs with a non-zero low half
+and the one-store-plus-`return p` forms.
 
 ---
 
@@ -335,6 +347,7 @@ python tools/prx.py info pkon.elf          # section/import report
 python tools/verify.py --split             # G1 + G2
 python tools/corpus.py                     # regression: expect 41/41
 python tools/batch.py src/accessors.c      # batch: expect 119/119
+python tools/batch.py src/leaves.c         # batch: expect 207/207
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -353,7 +366,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 160 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 355 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

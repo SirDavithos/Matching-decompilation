@@ -20,7 +20,7 @@ with the original toolchain produces the exact same executable.
 | **G1 container** | The ELF is fully described by its own section table: rebuilding it from `config/sections.json` reproduces the file byte for byte. | **PASS** |
 | **G2 `.text`** | All 515,222 instructions disassemble to GNU as source that reassembles to the original 2,060,888 bytes. | **PASS** |
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
-| **G4 toolchain** | 21 of 21 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
+| **G4 toolchain** | 34 of 34 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
 ```
 $ python tools/verify.py
@@ -118,7 +118,7 @@ Other target facts:
   `ext` 45, `movz` 55, `movn` 91, `madd` 2.
 * `jal` delay slots are filled ~92% of the time.
 
-### Stage 4 result: 21/21
+### Stage 4 result: 34/34
 
 `tools/corpus.py` compiles a set of unambiguous functions and compares the
 result byte for byte. Every one matches:
@@ -146,7 +146,20 @@ $ python tools/corpus.py
 00004DB4  PASS  -O2
 00004DBC  PASS  -O2
 00004DC4  PASS  -O2
-21 passed, 0 failed of 21
+00001AFC  PASS  -O2
+00001B14  PASS  -O2
+00001EB8  PASS  -O2
+00001ED0  PASS  -O2
+00001EE8  PASS  -O2
+00001F00  PASS  -O2
+00001F18  PASS  -O2
+00001B38  PASS  -O2
+00001B44  PASS  -O2
+00001B50  PASS  -O2
+00001B5C  PASS  -O2
+00001B68  PASS  -O2
+00003370  PASS  -O2
+34 passed, 0 failed of 34
 ```
 
 Most are 2–6 instruction leaves. The 14-instruction pair has a call, a float
@@ -157,9 +170,10 @@ extern float func_003370(void);
 int func_00003394(int unused, int n) { return (int)((float)n * func_003370()); }
 ```
 
-The same corpus scored 10/17 with psp-gcc 3.3.3, and the seven it missed
-included every function with a call, a table index or two stores. Byte-identical
-matching is therefore possible, and the toolchain question is settled.
+The table and string getters (`src/probe_1AFC.c`) and the scaled float lookup
+(`src/probe_3370.c`) are the first batch past the original 18: thirteen more
+functions, all `return ptr[i]` / `return (void *)K` shapes, all at the default
+`-O2`. That is 34/34.
 
 ### Stage 5 result: 0x4D5C
 
@@ -223,7 +237,7 @@ direct `return 0` at a merged epilogue; `func_00001224` (23 instructions) is
 14 words off. Neither `-Xsched` nor `-Xbranchless`/`-Xmopt`/`-Xflow`/`-Xreg`/
 `-Xdeadstore`/`-Xxopt` changes either result.
 
-The corpus is now 21/21:
+The corpus is now 34/34:
 
 ```
 $ python tools/corpus.py
@@ -232,8 +246,18 @@ $ python tools/corpus.py
 00004DB4  PASS  -O2
 00004DBC  PASS  -O2
 00004DC4  PASS  -O2
-21 passed, 0 failed of 21
+...
+00003370  PASS  -O2
+34 passed, 0 failed of 34
 ```
+
+The 13 table and string getters added in the same pass all need the default
+scheduler (`-Xsched=1` leaves 2 instructions reordered). They sit at
+`0x1AFC`–`0x1F18`, roughly 80 KB before `0x4D5C`, so the two scheduler
+levels now have a clear geographic split: the early table-getter run wants
+level 2, the mid-file loop wants level 1. That is consistent with a per-object
+or per-source-file setting, but a second level-1 function outside `0x4Dxx`
+would be needed to prove it.
 
 ---
 
@@ -280,7 +304,7 @@ binary. `python tools/split.py` regenerates it in about a second.
 cp /path/to/decrypted/EBOOT.BIN pkon.elf   # 4,019,632-byte ELF, not committed
 python tools/prx.py info pkon.elf          # section/import report
 python tools/verify.py --split             # G1 + G2
-python tools/corpus.py                     # regression: expect 21/21
+python tools/corpus.py                     # regression: expect 34/34
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -298,7 +322,7 @@ disassemblies.
 | 1 | G1 — byte-identical container rebuild | done |
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
-| 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 21/21 probe functions byte-identical | done |
+| 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 34/34 probe functions byte-identical | done |
 | 5 | Scale up, subsystem by subsystem. First result: `func_00004D5C` (22 instructions, loop + call) matches at `-O2 -Xsched=1`, so the scheduler level is recorded per function | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,

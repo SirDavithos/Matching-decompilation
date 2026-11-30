@@ -60,6 +60,30 @@ CORPUS = [
     (0x0004DB4, "void func_00004DB4(int *p, int v) { p[2] = v; }\n"),
     (0x0004DBC, "void func_00004DBC(int *p, int v) { p[3] = v; }\n"),
     (0x0004DC4, "void func_00004DC4(int *p, int v) { p[4] = v; }\n"),
+    # --- table getters: the 0x1Axx-0x1Fxx region, default scheduler --------
+    (0x001AFC, "extern void *ptr_0025C928[];\n"
+               "void *func_00001AFC(int i) { return ptr_0025C928[i]; }\n"),
+    (0x001B14, "extern void *ptr_0025D008[];\n"
+               "void *func_00001B14(int i) { return ptr_0025D008[i]; }\n"),
+    (0x001EB8, "extern void *ptr_002D8BA4[];\n"
+               "void *func_00001EB8(int i) { return ptr_002D8BA4[i]; }\n"),
+    (0x001ED0, "extern void *ptr_002D8BF0[];\n"
+               "void *func_00001ED0(int i) { return ptr_002D8BF0[i]; }\n"),
+    (0x001EE8, "extern void *ptr_002D8C3C[];\n"
+               "void *func_00001EE8(int i) { return ptr_002D8C3C[i]; }\n"),
+    (0x001F00, "extern void *ptr_002D8C88[];\n"
+               "void *func_00001F00(int i) { return ptr_002D8C88[i]; }\n"),
+    (0x001F18, "extern void *ptr_002D8DFC[];\n"
+               "void *func_00001F18(int i) { return ptr_002D8DFC[i]; }\n"),
+    # --- constant string getters --------------------------------------------
+    (0x001B38, "void *func_00001B38(void) { return (void *)0x2699EC; }\n"),
+    (0x001B44, "void *func_00001B44(void) { return (void *)0x269A14; }\n"),
+    (0x001B50, "void *func_00001B50(void) { return (void *)0x269A38; }\n"),
+    (0x001B5C, "void *func_00001B5C(void) { return (void *)0x269A68; }\n"),
+    (0x001B68, "void *func_00001B68(void) { return (void *)0x269A90; }\n"),
+    # --- float table lookup, 8-byte stride, scaled by 1/8 -------------------
+    (0x0003370, "extern float str_00269FD0[];\n"
+                "float func_00003370(int i) { return str_00269FD0[i * 2] * 0.125f; }\n"),
 ]
 
 FLAGS = ["-O2", "-O2 -Xsched=1", "-O3", "-O1"]

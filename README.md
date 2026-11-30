@@ -216,6 +216,13 @@ the gap. They contain unreachable `beq $zero,$zero` blocks, which a C compiler
 does not normally emit, so they are a candidate for hand-written `.s` matching
 rather than more C.
 
+Two near-misses are recorded so they are not re-derived: `func_000014C0`
+(22 instructions) stays 3 words off because its else branch compiles to
+`ori $v0,$zero,0` hoisted into the branch delay slot, where the target has a
+direct `return 0` at a merged epilogue; `func_00001224` (23 instructions) is
+14 words off. Neither `-Xsched` nor `-Xbranchless`/`-Xmopt`/`-Xflow`/`-Xreg`/
+`-Xdeadstore`/`-Xxopt` changes either result.
+
 The corpus is now 21/21:
 
 ```

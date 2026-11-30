@@ -56,6 +56,10 @@ CORPUS = [
                 "    for (i = 0; i < 1; i++) {\n"
                 "        func_0F2C90(p[5], 3);\n        p[5] = 0;\n        p++;\n"
                 "    }\n}\n", ["-O2 -Xsched=1"]),
+    # --- its neighbours: these do not care about the scheduler --------------
+    (0x0004DB4, "void func_00004DB4(int *p, int v) { p[2] = v; }\n"),
+    (0x0004DBC, "void func_00004DBC(int *p, int v) { p[3] = v; }\n"),
+    (0x0004DC4, "void func_00004DC4(int *p, int v) { p[4] = v; }\n"),
 ]
 
 FLAGS = ["-O2", "-O2 -Xsched=1", "-O3", "-O1"]

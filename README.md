@@ -296,9 +296,16 @@ stores, `p[k] == 0` compares, `p[k] != 0` on a `short`, two `swc1` stores, and
 two `mtc1` bit-pattern returns written as a `union`. They live in
 `src/three_more.c`.
 
-`src/accessors.c`, `src/leaves.c`, `src/three.c` and `src/three_more.c` hold the
-functions, one per `//@ XXXXXX` marker, and `tools/batch.py` compiles each on
-its own so they cannot affect each other:
+**Four- and five-instruction leaves.** 33 more in `src/four.c`: signed-byte
+and `short` setters (a `char`/`short` parameter is sign-extended, then stored),
+`float f(signed char *p){ return p[5]; }` (load, `mtc1`, `cvt.s.w`), zero-filled
+struct returns that also return the pointer, three-store setters, byte swap
+(`p[k] = v; return old`), mask-clearing stores (`p[k] &= ~mask`), flag tests
+(`(*(int *)(p + K) & M) != 0`), and global read-modify-write through a symbol.
+
+`src/accessors.c`, `src/leaves.c`, `src/three.c`, `src/three_more.c` and
+`src/four.c` hold the functions, one per `//@ XXXXXX` marker, and
+`tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
 $ python tools/batch.py src/accessors.c
@@ -309,11 +316,13 @@ $ python tools/batch.py src/three.c
 100 passed, 0 failed of 100
 $ python tools/batch.py src/three_more.c
 45 passed, 0 failed of 45
+$ python tools/batch.py src/four.c
+33 passed, 0 failed of 33
 ```
 
-That is **498 unique functions** matched byte for byte (41 curated + 119
-accessors + 207 leaves + 145 three-instruction leaves, minus the 14 that appear
-in more than one set).
+That is **531 unique functions** matched byte for byte (41 curated + 119
+accessors + 207 leaves + 145 three-instruction leaves + 33 four/five-instruction
+leaves, minus the 14 that appear in more than one set).
 
 A few shapes are deliberately left out because no C spelling tried reproduces
 them: address temporaries allocated to `$v1` instead of `$a0`/`$a1` (13
@@ -374,6 +383,7 @@ python tools/batch.py src/accessors.c      # batch: expect 119/119
 python tools/batch.py src/leaves.c         # batch: expect 207/207
 python tools/batch.py src/three.c          # batch: expect 100/100
 python tools/batch.py src/three_more.c     # batch: expect 45/45
+python tools/batch.py src/four.c           # batch: expect 33/33
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -392,7 +402,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 498 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 531 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

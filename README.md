@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 543 of 6,391 functions matched (8.50%), covering 5,824 of
-2,060,888 `.text` bytes (0.28%). The matched set is deliberately biased toward
+**Progress:** 571 of 6,391 functions matched (8.93%), covering 6,144 of
+2,060,888 `.text` bytes (0.30%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -315,9 +315,14 @@ the old byte, and two float table lookups.
 Five more in `src/misc2.c`: three `p[k] &= ~mask` mask-clearing stores and two
 `int *f(int **p){ *p = &data_...; return p; }` constant pointer stores.
 
+28 more in `src/five.c`: 16 `int f(void){ return 0; }` stubs (`or $v0,$zero,
+$zero`), an argument-passthrough return, six signed-byte setters (the
+`sll`/`sra` sign-extension pair then `sb`), three four-word zero-filled structs
+that return the pointer, and two single zero-byte stores.
+
 `src/accessors.c`, `src/leaves.c`, `src/three.c`, `src/three_more.c`,
-`src/four.c`, `src/misc.c` and `src/misc2.c` hold the functions, one per
-`//@ XXXXXX` marker,
+`src/four.c`, `src/misc.c`, `src/misc2.c` and `src/five.c` hold the functions,
+one per `//@ XXXXXX` marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -335,11 +340,14 @@ $ python tools/batch.py src/misc.c
 7 passed, 0 failed of 7
 $ python tools/batch.py src/misc2.c
 5 passed, 0 failed of 5
+$ python tools/batch.py src/five.c
+28 passed, 0 failed of 28
 ```
 
-That is **543 unique functions** matched byte for byte (41 curated + 119
+That is **571 unique functions** matched byte for byte (41 curated + 119
 accessors + 207 leaves + 145 three-instruction leaves + 33 four/five-instruction
-leaves + 7 misc + 5 misc2, minus the 14 that appear in more than one set).
+leaves + 7 misc + 5 misc2 + 28 five/six, minus the 14 that appear in more than
+one set).
 
 A few shapes are deliberately left out because no C spelling tried reproduces
 them: address temporaries allocated to `$v1` instead of `$a0`/`$a1` (13
@@ -405,6 +413,7 @@ python tools/batch.py src/three_more.c     # batch: expect 45/45
 python tools/batch.py src/four.c           # batch: expect 33/33
 python tools/batch.py src/misc.c           # batch: expect 7/7
 python tools/batch.py src/misc2.c          # batch: expect 5/5
+python tools/batch.py src/five.c           # batch: expect 28/28
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -423,7 +432,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 543 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 571 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five/six-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

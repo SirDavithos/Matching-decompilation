@@ -69,7 +69,7 @@ def build(addr, size, source, flags):
     out = wsl_path(WORK / "out.bin")
     workdir = "/dev/shm/match"
 
-    if compiler == "gcc":
+    if compiler in ("gcc", "gcc-raw"):
         cc = "'%s' %s -G0 -S -o probe.s probe.c" % (
             os.environ.get("PSP_GCC", "/opt/psp-gcc/1.3.1/bin/psp-gcc"), flags)
     else:
@@ -79,16 +79,21 @@ def build(addr, size, source, flags):
     # Both compilers are 32-bit 2000s binaries: they fail with EOVERFLOW on a
     # filesystem with 64-bit inodes, so they run on tmpfs.  Everything is
     # logged to a file because a lingering wineserver keeps the pipe open.
-    script = "\n".join([
+    # `gcc-raw` keeps the assembler's `li` choice: psp-gcc 3.3.3 then emits
+    # `addiu` for small constants, which is what a few retail functions use.
+    steps = [
         "set -e",
         "mkdir -p %s && cd %s" % (workdir, workdir),
         "exec 3>&1 1>log 2>&1",
         "cp '%s' probe.c" % wsl_path(src),
         cc,
-        # psp-gcc leaves `li $r,K` to the assembler, which now picks `addiu`
-        # where the retail toolchain picked `ori`.
-        "python3 '%s' probe.s probe.li.s" % normli,
-        "cat '%s' probe.li.s > full.s" % symbols,
+    ]
+    if compiler != "gcc-raw":
+        steps.append("python3 '%s' probe.s probe.li.s" % normli)
+        steps.append("cat '%s' probe.li.s > full.s" % symbols)
+    else:
+        steps.append("cat '%s' probe.s > full.s" % symbols)
+    steps += [
         "'%s' -EL -o probe.o full.s" % os.environ.get(
             "PSP_AS", "/root/pspdev/bin/psp-as"),
         "'%s' -O binary -j .text probe.o out.bin" % os.environ.get(
@@ -96,7 +101,8 @@ def build(addr, size, source, flags):
         "cp out.bin '%s'" % out,
         "exec 1>&3 2>&3",
         "cat log",
-    ])
+    ]
+    script = "\n".join(steps)
     run = subprocess.run(
         ["wsl", "-d", distro, "-u", user, "--", "bash", "-lc", script],
         capture_output=True, text=True, encoding="utf-8", errors="replace")

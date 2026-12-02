@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 587 of 6,391 functions matched (9.18%), covering 6,368 of
-2,060,888 `.text` bytes (0.31%). The matched set is deliberately biased toward
+**Progress:** 619 of 6,391 functions matched (9.69%), covering 6,740 of
+2,060,888 `.text` bytes (0.33%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -111,6 +111,25 @@ psp-gcc:
 
 The `ori` case is not the assembler: Sony's own binutils 2.14+allegrex (`as` in
 the psp-gcc tarball) also expands `li` to `addiu`. SNC emits `ori` itself.
+
+### Mixed toolchain
+
+The binary is **not** the output of one compiler. A minority of functions only
+matches psp-gcc 3.3.3, and the tell is always the same: the code has an
+`addiu`/`addu` where SNC would emit `ori`/`or`, or the address temporary sits in
+`$v1` where SNC uses `$a0`/`$a1`. Both are psp-gcc's register allocator and
+assembler `li` expansion, not hand-written assembly.
+
+So `tools/match.py` takes `PSP_CC=snc` (default), `gcc`, or `gcc-raw`:
+
+* `gcc` runs psp-gcc, then rewrites `li` to `ori` (what SNC would emit).
+* `gcc-raw` runs psp-gcc and leaves `li` alone, so binutils picks `addiu`.
+  This is the mode that reproduces the retail constant stubs, the `$v1`
+  address temporaries, `long long` loads with the low word first, and
+  `beq`+`nop` guarded stores (with `-fno-delayed-branch`).
+
+`tools/batch.py --compiler gcc-raw` selects it for a whole file. That is how
+`src/gcc1.c`, `src/gcc2.c` and `src/gcc3.c` are verified.
 
 Other target facts:
 
@@ -334,10 +353,18 @@ second-argument field load, and one stub that only matches at `-O1` (the
 constant load comes before `jr`).  `batch.py` now accepts an optional flags
 token after the address (`//@ 11FA68 -O1`) so a file can mix levels.
 
+Two more in `src/nine.c`, both `return -1` stubs.
+
+Thirty in `src/gcc1.c`-`src/gcc3.c` need psp-gcc 3.3.3 instead of `pspsnc`:
+13 constant returns (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`
+with `-fno-delayed-branch`), seven globals (`$v1` address temporary, `-O3` for
+a store and `-O2` for a load), and six `long long` loads with the low word
+first.
+
 `src/accessors.c`, `src/leaves.c`, `src/three.c`, `src/three_more.c`,
 `src/four.c`, `src/misc.c`, `src/misc2.c`, `src/five.c`, `src/six.c`,
-`src/seven.c` and `src/eight.c` hold the functions, one per `//@ XXXXXX`
-marker,
+`src/seven.c`, `src/eight.c`, `src/nine.c`, `src/gcc1.c`, `src/gcc2.c` and
+`src/gcc3.c` hold the functions, one per `//@ XXXXXX` marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -363,23 +390,33 @@ $ python tools/batch.py src/seven.c
 2 passed, 0 failed of 2
 $ python tools/batch.py src/eight.c
 7 passed, 0 failed of 7
+$ python tools/batch.py src/gcc1.c --compiler gcc-raw
+13 passed, 0 failed of 13
+$ python tools/batch.py src/gcc2.c --compiler gcc-raw --flags "-O2 -fno-delayed-branch"
+4 passed, 0 failed of 4
+$ python tools/batch.py src/gcc3.c --compiler gcc-raw
+13 passed, 0 failed of 13
 ```
 
-That is **587 unique functions** matched byte for byte (41 curated + 119
-accessors + 207 leaves + 145 three-instruction leaves + 33 four/five-instruction
-leaves + 7 misc + 5 misc2 + 28 five + 7 six + 2 seven + 7 eight, minus the 14
-that appear in more than one set).
+That is **619 unique functions** matched byte for byte: 592 markers across
+`src/*.c` (119 accessors, 207 leaves, 145 three-instruction leaves, 33
+four/five-instruction leaves, 7 misc, 5 misc2, 28 five, 7 six, 2 seven, 7 eight,
+2 nine, 13 gcc1, 4 gcc2, 13 gcc3) plus 27 curated probes that are not repeated
+in a source file.
 
-A few shapes are deliberately left out because no C spelling tried reproduces
-them: address temporaries allocated to `$v1` instead of `$a0`/`$a1` (13
-functions), `signed char` zero returns coded as `sll $a0,$zero,24; sra
-$v0,$a0,24` (13), `return 0` as `addu $v0,$zero,$zero` (nine two-instruction
-leaves plus one three-instruction case), `return K` as `addiu $v0,$zero,K`
-(15; SN Systems always emits `ori` for a non-negative literal, so these look
-hand-written or built with another toolchain), `long long` returns whose two
-loads come out in the other order (six), and a guarded store that the retail
-compiler emits as `beq`+`nop` where `pspsnc` emits `bnel`. Those are noted so a
-later pass does not repeat the search.
+The last 30 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
+(`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`), and 13 globals /
+`long long` loads (`$v1` address temporary, low word first). Each entry records
+its own optimization level after the address, so `gcc3.c` mixes `-O2` and
+`-O3` in one file.
+
+Still unmatched and understood: `signed char` zero returns coded as `sll
+$a0,$zero,24; sra $v0,$a0,24` (13), `return 0` as `addu $v0,$zero,$zero`
+(nine two-instruction leaves plus one three-instruction case), double-`andi`
+byte stores where the parameter is already a byte, and byte-swap
+load/store/return where the compiler reorders the two accesses. Each was tried
+with both compilers and several flag sets; the notes stay here so a later pass
+does not repeat the search.
 
 ---
 
@@ -394,6 +431,7 @@ tools/verify.py    runs G1 and G2 end to end
 tools/match.py     compile one C function and compare it with the target
 tools/corpus.py    the curated Stage 4 regression set (41 functions)
 tools/batch.py     compile a file of `//@ XXXXXX`-marked functions one by one
+                   (`--compiler snc|gcc|gcc-raw`, per-entry flags after the address)
 tools/progress.py  matched functions and .text bytes as percentages
 tools/normli.py    rewrite psp-gcc's `li` to the encoding the target uses
 config/sections.json   frozen description of the 55 sections + module/stub data
@@ -418,9 +456,15 @@ binary. `python tools/split.py` regenerates it in about a second.
   [decompme/compilers](https://github.com/decompme/compilers/releases/download/compilers/pspsnc_1.2.7503.0.tar.gz),
   unpacked to `/opt/pspsnc`, run under Wine (`wine`, `wine32:i386`, `wine64`
   from apt). It is a 32-bit Windows binary.
+* psp-gcc 3.3.3 for the minority of functions SN Systems cannot reproduce:
+  the `psp-gcc` 1.3.1 tarball from
+  [decompme/compilers](https://github.com/decompme/compilers/releases/download/compilers/psp-gcc_1.3.1.tar.gz),
+  unpacked so that `/opt/psp-gcc/1.3.1/bin/psp-gcc` exists. Override with
+  `PSP_GCC`.
 * On Windows the assembler is invoked through WSL (`Ubuntu-24.04`, root).
   Override with `PSP_WSL_DISTRO`, `PSP_WSL_USER`, `PSP_AS`, `PSP_OBJCOPY`,
-  and `PSP_CC` (`snc` default, `gcc` for the ruled-out psp-gcc path).
+  and `PSP_CC` (`snc` default, `gcc` for psp-gcc with `li` rewritten to `ori`,
+  `gcc-raw` for psp-gcc with the assembler's own `li` choice).
 
 ## Usage
 
@@ -441,6 +485,10 @@ python tools/batch.py src/five.c           # batch: expect 28/28
 python tools/batch.py src/six.c            # batch: expect 7/7
 python tools/batch.py src/seven.c          # batch: expect 2/2
 python tools/batch.py src/eight.c          # batch: expect 7/7
+python tools/batch.py src/nine.c           # batch: expect 2/2
+python tools/batch.py src/gcc1.c --compiler gcc-raw                        # 13/13
+python tools/batch.py src/gcc2.c --compiler gcc-raw --flags "-O2 -fno-delayed-branch"  # 4/4
+python tools/batch.py src/gcc3.c --compiler gcc-raw                        # 13/13
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 

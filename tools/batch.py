@@ -54,6 +54,9 @@ def main(argv):
     path = pathlib.Path(argv[1])
     flags = (argv[argv.index("--flags") + 1]
              if "--flags" in argv else "-O2")
+    if "--compiler" in argv:
+        import os
+        os.environ["PSP_CC"] = argv[argv.index("--compiler") + 1]
     items = entries(path.read_text(encoding="utf-8"), flags)
     passed = failed = 0
     for addr, source, entry_flags in items:

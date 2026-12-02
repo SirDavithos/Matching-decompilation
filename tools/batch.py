@@ -10,7 +10,9 @@ header (everything before the first `//@` marker) is prepended to every
 compile, which is where `extern` declarations belong.
 
 The function text is the single line after the marker; multi-line bodies are
-not supported, because the point is to batch trivial functions.
+not supported, because the point is to batch trivial functions.  A marker may
+carry flags of its own, separated by spaces after the address
+(`//@ 11FA68 -O1`), which override the command-line `--flags` for that entry.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import match
 
 
-def entries(text):
+def entries(text, default_flags="-O2"):
     lines = text.splitlines()
     header = []
     i = 0
@@ -34,9 +36,11 @@ def entries(text):
     while i < len(lines):
         line = lines[i]
         if line.startswith("//@"):
-            addr = int(line[3:].strip(), 16)
+            fields = line[3:].split()
+            addr = int(fields[0], 16)
+            entry_flags = " ".join(fields[1:]) or default_flags
             body = lines[i + 1].strip() if i + 1 < len(lines) else ""
-            out.append((addr, prefix + body + "\n"))
+            out.append((addr, prefix + body + "\n", entry_flags))
             i += 2
         else:
             i += 1
@@ -50,13 +54,13 @@ def main(argv):
     path = pathlib.Path(argv[1])
     flags = (argv[argv.index("--flags") + 1]
              if "--flags" in argv else "-O2")
-    items = entries(path.read_text(encoding="utf-8"))
+    items = entries(path.read_text(encoding="utf-8"), flags)
     passed = failed = 0
-    for addr, source in items:
+    for addr, source, entry_flags in items:
         size = match.function_size(addr)
         expected = match.target_bytes(addr, size)
         try:
-            actual = match.build(addr, size, source, flags)
+            actual = match.build(addr, size, source, entry_flags)
         except SystemExit as exc:
             print("%08X  BUILD-FAIL  %s" % (addr, str(exc).splitlines()[0]))
             failed += 1

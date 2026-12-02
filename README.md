@@ -22,7 +22,7 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 580 of 6,391 functions matched (9.08%), covering 6,300 of
+**Progress:** 587 of 6,391 functions matched (9.18%), covering 6,368 of
 2,060,888 `.text` bytes (0.31%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
@@ -328,9 +328,16 @@ to a field of a global pointer.
 Two in `src/seven.c`: signed-short setters (the `sll`/`sra` 16-bit
 sign-extension pair then `sh`).
 
+Seven in `src/eight.c`: a zero store to a struct field, integer parameters
+truncated by a `short`/byte store, a global byte cleared, `(x > 0) * 8`, a
+second-argument field load, and one stub that only matches at `-O1` (the
+constant load comes before `jr`).  `batch.py` now accepts an optional flags
+token after the address (`//@ 11FA68 -O1`) so a file can mix levels.
+
 `src/accessors.c`, `src/leaves.c`, `src/three.c`, `src/three_more.c`,
-`src/four.c`, `src/misc.c`, `src/misc2.c`, `src/five.c`, `src/six.c` and
-`src/seven.c` hold the functions, one per `//@ XXXXXX` marker,
+`src/four.c`, `src/misc.c`, `src/misc2.c`, `src/five.c`, `src/six.c`,
+`src/seven.c` and `src/eight.c` hold the functions, one per `//@ XXXXXX`
+marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -354,20 +361,25 @@ $ python tools/batch.py src/six.c
 7 passed, 0 failed of 7
 $ python tools/batch.py src/seven.c
 2 passed, 0 failed of 2
+$ python tools/batch.py src/eight.c
+7 passed, 0 failed of 7
 ```
 
-That is **580 unique functions** matched byte for byte (41 curated + 119
+That is **587 unique functions** matched byte for byte (41 curated + 119
 accessors + 207 leaves + 145 three-instruction leaves + 33 four/five-instruction
-leaves + 7 misc + 5 misc2 + 28 five + 7 six + 2 seven, minus the 14 that appear
-in more than one set).
+leaves + 7 misc + 5 misc2 + 28 five + 7 six + 2 seven + 7 eight, minus the 14
+that appear in more than one set).
 
 A few shapes are deliberately left out because no C spelling tried reproduces
 them: address temporaries allocated to `$v1` instead of `$a0`/`$a1` (13
 functions), `signed char` zero returns coded as `sll $a0,$zero,24; sra
 $v0,$a0,24` (13), `return 0` as `addu $v0,$zero,$zero` (nine two-instruction
-leaves plus one three-instruction case), and `long long` returns whose two
-loads come out in the other order (six). The next batchable shapes are the
-four-instruction setters.
+leaves plus one three-instruction case), `return K` as `addiu $v0,$zero,K`
+(15; SN Systems always emits `ori` for a non-negative literal, so these look
+hand-written or built with another toolchain), `long long` returns whose two
+loads come out in the other order (six), and a guarded store that the retail
+compiler emits as `beq`+`nop` where `pspsnc` emits `bnel`. Those are noted so a
+later pass does not repeat the search.
 
 ---
 
@@ -428,6 +440,7 @@ python tools/batch.py src/misc2.c          # batch: expect 5/5
 python tools/batch.py src/five.c           # batch: expect 28/28
 python tools/batch.py src/six.c            # batch: expect 7/7
 python tools/batch.py src/seven.c          # batch: expect 2/2
+python tools/batch.py src/eight.c          # batch: expect 7/7
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -446,7 +459,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 580 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 587 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

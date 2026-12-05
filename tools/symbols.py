@@ -318,6 +318,11 @@ def main(argv):
                 symbols[addr] = "jtbl_%08X" % addr
             else:
                 symbols[addr] = "data_%08X" % addr
+    # Direct calls can leave the main .text (init/fini fragments are separate
+    # sections).  They still need a name so `jal` assembles to their address.
+    for addr in calls + jumps:
+        if addr not in symbols and not (0 <= addr < text["size"]):
+            symbols[addr] = "func_%06X" % addr
 
     # --- report ------------------------------------------------------------
     kinds = {"text": 0, "rodata": 0, "data": 0, "bss": 0, "outside": 0}

@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 840 of 6,391 functions matched (13.14%), covering 12,980 of
-2,060,888 `.text` bytes (0.63%). The matched set is deliberately biased toward
+**Progress:** 848 of 6,391 functions matched (13.27%), covering 13,428 of
+2,060,888 `.text` bytes (0.65%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -417,6 +417,15 @@ void func_032BBC(void){ func_02F768(); func_032824(); }
 void func_026BE4(int **p, unsigned char v){ int *q=*p; if (q) func_0F5070(q, v); }
 ```
 
+Eight in `src/nineteen.c` are the same half-scale helper: call
+`func_0E6C3C`, convert the int result to float, multiply by `0.5f`, truncate
+back to int.  They are the first functions that use the FPU arithmetic
+instructions (`cvt.s.w`, `mul.s`, `trunc.w.s`):
+
+```c
+int func_0149E8(void){ return (int)((float)func_0E6C3C() * 0.5f); }
+```
+
 Thirty in `src/gcc1.c`-`src/gcc3.c` need psp-gcc 3.3.3 instead of `pspsnc`:
 13 constant returns (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`
 with `-fno-delayed-branch`), seven globals (`$v1` address temporary, `-O3` for
@@ -427,8 +436,8 @@ first.
 `src/four.c`, `src/misc.c`, `src/misc2.c`, `src/five.c`, `src/six.c`,
 `src/seven.c`, `src/eight.c`, `src/nine.c`, `src/ten.c`, `src/eleven.c`,
 `src/twelve.c`, `src/thirteen.c`, `src/fourteen.c`, `src/sixteen.c`,
-`src/seventeen.c`, `src/eighteen.c`, `src/gcc1.c`, `src/gcc2.c` and
-`src/gcc3.c` hold the functions, one per `//@ XXXXXX` marker,
+`src/seventeen.c`, `src/eighteen.c`, `src/nineteen.c`, `src/gcc1.c`,
+`src/gcc2.c` and `src/gcc3.c` hold the functions, one per `//@ XXXXXX` marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -476,14 +485,16 @@ $ python tools/batch.py src/seventeen.c
 10 passed, 0 failed of 10
 $ python tools/batch.py src/eighteen.c
 14 passed, 0 failed of 14
+$ python tools/batch.py src/nineteen.c
+8 passed, 0 failed of 8
 ```
 
-That is **840 unique functions** matched byte for byte: 813 markers across
+That is **848 unique functions** matched byte for byte: 821 markers across
 `src/*.c` (119 accessors, 207 leaves, 145 three-instruction leaves, 33
 four/five-instruction leaves, 7 misc, 5 misc2, 28 five, 7 six, 2 seven, 7 eight,
 2 nine, 2 ten, 17 eleven, 152 twelve, 2 thirteen, 13 fourteen, 11 sixteen,
-10 seventeen, 14 eighteen, 13 gcc1, 4 gcc2, 13 gcc3) plus 27 curated probes
-that are not repeated in a source file.
+10 seventeen, 14 eighteen, 8 nineteen, 13 gcc1, 4 gcc2, 13 gcc3) plus 27
+curated probes that are not repeated in a source file.
 
 The last 30 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
 (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`), and 13 globals /
@@ -578,6 +589,7 @@ python tools/batch.py src/fourteen.c                                       # 13/
 python tools/batch.py src/sixteen.c                                        # 11/11
 python tools/batch.py src/seventeen.c                                      # 10/10
 python tools/batch.py src/eighteen.c                                       # 14/14
+python tools/batch.py src/nineteen.c                                       # 8/8
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 

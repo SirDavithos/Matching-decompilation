@@ -268,6 +268,21 @@ direct `return 0` at a merged epilogue; `func_00001224` (23 instructions) is
 14 words off. Neither `-Xsched` nor `-Xbranchless`/`-Xmopt`/`-Xflow`/`-Xreg`/
 `-Xdeadstore`/`-Xxopt` changes either result.
 
+A second destructor family resists for a different reason.  The 16
+deleting destructors with a virtual base (`0xD060`, `0x252EC` and their
+copies) load a vtable field, adjust `this`, and call through `vt+12`, but
+the target also contains a null test on a register that cannot be null
+there (a second `beq` on `this`, or a second `beql` on the loaded
+pointer).  Our front end folds that check away, so the group stays a few
+words short.  The surrounding vtable store and member-destructor calls do
+match; only the dead check blocks it.
+
+The larger member-guard destructors (`0x6760`, `0x57F4`) have the same
+problem in a different form: they branch on the *address* of a member
+(`addiu $a0,$s1,0x3C; beq $a0,$zero`) before loading it.  That address is
+never null, so a normal C front end deletes the branch, and no source
+shape tried reproduces it.
+
 The corpus is now 41/41:
 
 ```

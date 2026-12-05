@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 950 of 6,391 functions matched (14.86%), covering 21,140 of
-2,060,888 `.text` bytes (1.03%). The matched set is deliberately biased toward
+**Progress:** 956 of 6,391 functions matched (14.96%), covering 21,428 of
+2,060,888 `.text` bytes (1.04%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -504,7 +504,11 @@ return one of its words:
 int func_0C3DAC(int i){ int r; if(i>=0&&i<0x6A){ int *e=(int*)(0x2E28DC+i*12); func_0E6C4C(i==e[2],(char*)0x295DEE); r=e[1]; } else { func_0E6C4C(0,(char*)0x295DEE); r=0x16; } return r; }
 ```
 
-Thirty in `src/gcc1.c`-`src/gcc3.c` need psp-gcc 3.3.3 instead of `pspsnc`:
+Five in `src/misc3.c` are one-offs: a masked tail call, an unguarded virtual
+call, a save/restore around a library call, and two constructors that install a
+vtable address (`p[7]=(int)jtbl_000010C0`).
+
+Thirty-one in `src/gcc1.c`-`src/gcc3.c` need psp-gcc 3.3.3 instead of `pspsnc`:
 13 constant returns (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`
 with `-fno-delayed-branch`), seven globals (`$v1` address temporary, `-O3` for
 a store and `-O2` for a load), and six `long long` loads with the low word
@@ -517,7 +521,8 @@ first.
 `src/seventeen.c`, `src/eighteen.c`, `src/nineteen.c`, `src/twenty.c`,
 `src/twentyone.c`, `src/twentytwo.c`, `src/twentythree.c`, `src/vdtor.c`,
 `src/vdtor2.c`, `src/vcall.c`, `src/stateinit.c`, `src/tablelookup.c`,
-`src/gcc1.c`, `src/gcc2.c` and `src/gcc3.c` hold the functions, one per `//@ XXXXXX` marker,
+`src/misc3.c`, `src/gcc1.c`, `src/gcc2.c` and `src/gcc3.c` hold the
+functions, one per `//@ XXXXXX` marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -585,18 +590,20 @@ $ python tools/batch.py src/stateinit.c
 6 passed, 0 failed of 6
 $ python tools/batch.py src/tablelookup.c
 6 passed, 0 failed of 6
+$ python tools/batch.py src/misc3.c
+5 passed, 0 failed of 5
 ```
 
-That is **950 unique functions** matched byte for byte: 923 markers across
+That is **956 unique functions** matched byte for byte: 929 markers across
 `src/*.c` (119 accessors, 207 leaves, 145 three-instruction leaves, 33
 four/five-instruction leaves, 7 misc, 5 misc2, 28 five, 7 six, 2 seven, 7 eight,
 2 nine, 2 ten, 17 eleven, 152 twelve, 2 thirteen, 13 fourteen, 11 sixteen,
 10 seventeen, 14 eighteen, 8 nineteen, 34 twenty, 17 twentyone, 4 twentytwo,
 9 twentythree, 14 vdtor, 6 vdtor2, 6 vcall, 6 stateinit, 6 tablelookup,
-13 gcc1, 4 gcc2, 13 gcc3) plus 27
+5 misc3, 13 gcc1, 4 gcc2, 14 gcc3) plus 27
 curated probes that are not repeated in a source file.
 
-The last 30 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
+The last 31 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
 (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`), and 13 globals /
 `long long` loads (`$v1` address temporary, low word first). Each entry records
 its own optimization level after the address, so `gcc3.c` mixes `-O2` and
@@ -699,6 +706,7 @@ python tools/batch.py src/twentythree.c                                    # 9/9
 python tools/batch.py src/vcall.c                                          # 6/6
 python tools/batch.py src/stateinit.c                                      # 6/6
 python tools/batch.py src/tablelookup.c                                    # 6/6
+python tools/batch.py src/misc3.c                                          # 5/5
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -717,7 +725,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 950 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves, 152 framed-call wrappers, 13 register/constant-argument wrappers, 11 guarded calls, 10 field helpers, 14 call sequences, 8 half-scale helpers, 34 deleting destructors, 17 five-argument wrappers, 4 guarded releases, 20 guarded deleting destructors, 9 adjusted-argument wrappers, 6 guarded virtual calls, 6 state resets, 6 table lookups, 30 psp-gcc functions. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 956 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves, 152 framed-call wrappers, 13 register/constant-argument wrappers, 11 guarded calls, 10 field helpers, 14 call sequences, 8 half-scale helpers, 34 deleting destructors, 17 five-argument wrappers, 4 guarded releases, 20 guarded deleting destructors, 9 adjusted-argument wrappers, 6 guarded virtual calls, 6 state resets, 6 table lookups, 5 one-off helpers, 31 psp-gcc functions. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

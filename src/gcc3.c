@@ -10,6 +10,7 @@ extern int jtbl_00010C4C;
 extern int data_002EA590;
 extern int jtbl_00010C54;
 extern int data_002EA5A0;
+extern void func_139400(void*);
 
 //@ 129D44 -O3
 void func_129D44(int v){ jtbl_000048A0 = v; }
@@ -49,3 +50,6 @@ int func_155C98(void){ return data_002EA5A0; }
 
 //@ 155CA4 -O2
 void func_155CA4(int v){ data_002EA5A0 = v; }
+
+//@ 12AA64 -O2
+void func_12AA64(int *p,int v){ p[2]=v; func_139400((void*)p[1]); }

@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 848 of 6,391 functions matched (13.27%), covering 13,428 of
-2,060,888 `.text` bytes (0.65%). The matched set is deliberately biased toward
+**Progress:** 882 of 6,391 functions matched (13.80%), covering 16,660 of
+2,060,888 `.text` bytes (0.81%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -426,6 +426,19 @@ instructions (`cvt.s.w`, `mul.s`, `trunc.w.s`):
 int func_0149E8(void){ return (int)((float)func_0E6C3C() * 0.5f); }
 ```
 
+Thirty-four in `src/twenty.c` are deleting destructors, which is what a lot of
+the binary turns out to be.  Every one has the same frame: `if (this)` runs the
+base and member destructors, then `if (flag & 1)` calls the deallocator.  The
+body statements are read straight off the instruction stream: calls with the
+object pointer, calls with a pointer plus a constant, and stores of a vtable
+address:
+
+```c
+void func_005430(int *p,int flag){ if(p){ func_004D5C(p); if(flag&1) func_0E6A08(p); } }
+void func_00EA30(int *p,int flag){ if(p){ func_00EC6C(p); func_0F4C48((char *)p+44, 2); if(flag&1) func_0E6A08(p); } }
+void func_172154(int *p,int flag){ if(p){ *(int *)((char *)p+0) = 0x2EA8F0; func_013734(p, 0); if(flag&1) func_0E6A08(p); } }
+```
+
 Thirty in `src/gcc1.c`-`src/gcc3.c` need psp-gcc 3.3.3 instead of `pspsnc`:
 13 constant returns (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`
 with `-fno-delayed-branch`), seven globals (`$v1` address temporary, `-O3` for
@@ -436,8 +449,9 @@ first.
 `src/four.c`, `src/misc.c`, `src/misc2.c`, `src/five.c`, `src/six.c`,
 `src/seven.c`, `src/eight.c`, `src/nine.c`, `src/ten.c`, `src/eleven.c`,
 `src/twelve.c`, `src/thirteen.c`, `src/fourteen.c`, `src/sixteen.c`,
-`src/seventeen.c`, `src/eighteen.c`, `src/nineteen.c`, `src/gcc1.c`,
-`src/gcc2.c` and `src/gcc3.c` hold the functions, one per `//@ XXXXXX` marker,
+`src/seventeen.c`, `src/eighteen.c`, `src/nineteen.c`, `src/twenty.c`,
+`src/gcc1.c`, `src/gcc2.c` and `src/gcc3.c` hold the functions, one per
+`//@ XXXXXX` marker,
 and `tools/batch.py` compiles each on its own so they cannot affect each other:
 
 ```
@@ -487,14 +501,16 @@ $ python tools/batch.py src/eighteen.c
 14 passed, 0 failed of 14
 $ python tools/batch.py src/nineteen.c
 8 passed, 0 failed of 8
+$ python tools/batch.py src/twenty.c
+34 passed, 0 failed of 34
 ```
 
-That is **848 unique functions** matched byte for byte: 821 markers across
+That is **882 unique functions** matched byte for byte: 855 markers across
 `src/*.c` (119 accessors, 207 leaves, 145 three-instruction leaves, 33
 four/five-instruction leaves, 7 misc, 5 misc2, 28 five, 7 six, 2 seven, 7 eight,
 2 nine, 2 ten, 17 eleven, 152 twelve, 2 thirteen, 13 fourteen, 11 sixteen,
-10 seventeen, 14 eighteen, 8 nineteen, 13 gcc1, 4 gcc2, 13 gcc3) plus 27
-curated probes that are not repeated in a source file.
+10 seventeen, 14 eighteen, 8 nineteen, 34 twenty, 13 gcc1, 4 gcc2, 13 gcc3)
+plus 27 curated probes that are not repeated in a source file.
 
 The last 30 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
 (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`), and 13 globals /
@@ -590,6 +606,7 @@ python tools/batch.py src/sixteen.c                                        # 11/
 python tools/batch.py src/seventeen.c                                      # 10/10
 python tools/batch.py src/eighteen.c                                       # 14/14
 python tools/batch.py src/nineteen.c                                       # 8/8
+python tools/batch.py src/twenty.c                                         # 34/34
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -608,7 +625,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 587 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 882 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves, 152 framed-call wrappers, 13 register/constant-argument wrappers, 11 guarded calls, 10 field helpers, 14 call sequences, 8 half-scale helpers, 34 deleting destructors, 30 psp-gcc functions. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`–`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

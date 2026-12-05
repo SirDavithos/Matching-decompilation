@@ -18,3 +18,15 @@ int func_0C410C(int i){ int r; if(i>=0&&i<0x26){ int *e=(int*)(0x2E0C14+i*12); f
 
 //@ 0C417C -O2
 int func_0C417C(int i){ int r; if(i>=0&&i<0x26){ int *e=(int*)(0x2E0C14+i*12); func_0E6C4C(i==e[2],(char*)0x295FD9); r=e[0]; } else { func_0E6C4C(0,(char*)0x295FD9); r=0x2; } return r; }
+
+//@ 0C3F6C -O2
+int func_0C3F6C(int i){ int r; if(i>=0&&i<0x27){ int *e=(int*)(0x2E2EC4+i*8); func_0E6C4C(i==e[1],(char*)0x295ECA); r=e[0]; } else { func_0E6C4C(0,(char*)0x295ECA); r=0x40; } return r; }
+
+//@ 0C3FD4 -O2
+int func_0C3FD4(int i){ int r; if(i>=0&&i<0x6C){ int *e=(int*)(0x2E2254+i*8); func_0E6C4C(i==e[1],(char*)0x295F04); r=e[0]; } else { func_0E6C4C(0,(char*)0x295F04); r=0x6C; } return r; }
+
+//@ 0C403C -O2
+int func_0C403C(int i){ int r; if(i>=0&&i<0x48){ int *e=(int*)(0x2E2014+i*8); func_0E6C4C(i==e[1],(char*)0x295F2E); r=e[0]; } else { func_0E6C4C(0,(char*)0x295F2E); r=0x48; } return r; }
+
+//@ 0C40A4 -O2
+int func_0C40A4(int i){ int r; if(i>=0&&i<0x9){ int *e=(int*)(0x2E0BCC+i*8); func_0E6C4C(i==e[1],(char*)0x295F5F); r=e[0]; } else { func_0E6C4C(0,(char*)0x295F5F); r=0x8; } return r; }

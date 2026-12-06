@@ -1,0 +1,85 @@
+/* gcc-raw + the 2004 psp-as (moves become `addu rd,rs,$zero`).
+ * Verify with:
+ *   python tools/batch.py src/gccold3.c --compiler gcc-raw \
+ *       --assembler /opt/psp-gcc/1.3.1/bin/psp-as
+ */
+
+extern int func_14A574(int);
+extern int func_13FE54(int, int*);
+extern int func_149D00(int, int*);
+extern void func_1451FC(int, int*);
+extern int func_14AC8C(int);
+extern int func_142C08(int, char*, int);
+extern int func_143DEC(int*);
+extern int func_1F76D8(int, int);
+extern int func_160BBC(int);
+extern char str_002CF278[];
+extern char str_002CF284[];
+extern char str_002CF398[];
+extern char str_002CF460[];
+extern char str_002CF4A8[];
+extern char str_002CF4C0[];
+extern char str_002D368C[];
+extern char str_002D397C[];
+extern int func_14959C(int, void*, int);
+extern int func_15F598(int*);
+extern int func_15484C(int, int, int);
+extern int func_153D94(int, int, int);
+extern int func_15365C(int, int, int);
+
+//@ 146E80 -O2
+int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
+
+//@ 147928 -O2
+int f(int *q){ int *p=(int*)func_14A574(q[7]); if(!p) return 0; return p[7]; }
+
+//@ 14DF18 -O2
+int f(int *p,int a){ int r=-1; void (*fn)(int)=(void(*)(int))p[4]; if(fn){ fn(a); r=0; } return r; }
+
+//@ 15F048 -O2
+int f(int a,int b,int c,int d){ int buf[4]; buf[0]=a; buf[1]=b; buf[2]=c; buf[3]=d; return func_15F598(buf); }
+
+//@ 1496E4 -O2
+int f(int a,int b,int c){ int buf[2]; buf[0]=0; buf[1]=b; return func_14959C(func_14A574(a),buf,c); }
+
+//@ 1497C8 -O2
+int f(int a,short b,int c){ int buf[2]; buf[0]=1; *(short*)(buf+1)=b; return func_14959C(func_14A574(a),buf,c); }
+
+//@ 155720 -O2
+int f(int a,int b,int c){ return func_15484C(b,c,a); }
+
+//@ 1556F8 -O2
+int f(int a,int b,int c){ return func_153D94(b,c,a); }
+
+//@ 1556D0 -O2
+int f(int a,int b,int c){ return func_15365C(b,c,a); }
+
+//@ 13FF5C -O2
+int f(int a){ int r; func_13FE54(a,&r); return r; }
+
+//@ 14D620 -O2
+int f(int a){ int r; func_149D00(a,&r); return r; }
+
+//@ 146CBC -O2
+int f(void){ int b[8]; func_1451FC(0,b); return func_14AC8C(b[6]); }
+
+//@ 143680 -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF278,-2); return 0; } return p[3]; }
+
+//@ 1436B8 -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF284,-2); return 0; } return p[2]; }
+
+//@ 143A9C -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF398,-2); return -1; } return p[5]; }
+
+//@ 143CC4 -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF460,-2); return -1; } return p[7]; }
+
+//@ 143DB4 -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF4A8,-2); return 0; } return p[7]; }
+
+//@ 143E94 -O2
+int f(int *p){ if(!p){ func_142C08(0,str_002CF4C0,-2); return 0; } return func_143DEC(p); }
+
+//@ 15FC5C -O2
+int f(int *p){ if(!p) return func_142C08(0,str_002D368C,-2); return func_1F76D8(p[0],1); }

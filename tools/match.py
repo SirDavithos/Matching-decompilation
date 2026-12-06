@@ -81,18 +81,23 @@ def build(addr, size, source, flags):
     # logged to a file because a lingering wineserver keeps the pipe open.
     # `gcc-raw` keeps the assembler's `li` choice: psp-gcc 3.3.3 then emits
     # `addiu` for small constants, which is what a few retail functions use.
+    #
+    # The probe is assembled at the target address so that a jump to a local
+    # label inside the function (gcc block reordering, tail blocks) encodes
+    # the real absolute target instead of its section offset.
     steps = [
         "set -e",
         "mkdir -p %s && cd %s" % (workdir, workdir),
         "exec 3>&1 1>log 2>&1",
         "cp '%s' probe.c" % wsl_path(src),
+        "printf '.text\\n.org %d\\n' > base.s" % addr,
         cc,
     ]
     if compiler != "gcc-raw":
         steps.append("python3 '%s' probe.s probe.li.s" % normli)
-        steps.append("cat '%s' probe.li.s > full.s" % symbols)
+        steps.append("cat '%s' base.s probe.li.s > full.s" % symbols)
     else:
-        steps.append("cat '%s' probe.s > full.s" % symbols)
+        steps.append("cat '%s' base.s probe.s > full.s" % symbols)
     steps += [
         "'%s' -EL -o probe.o full.s" % os.environ.get(
             "PSP_AS", "/root/pspdev/bin/psp-as"),
@@ -108,7 +113,8 @@ def build(addr, size, source, flags):
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     if run.returncode != 0:
         raise SystemExit("build failed:\n" + run.stdout + run.stderr)
-    return (WORK / "out.bin").read_bytes()
+    blob = (WORK / "out.bin").read_bytes()
+    return blob[addr:addr + size]
 
 
 def target_bytes(addr, size):

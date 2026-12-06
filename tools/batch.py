@@ -3,6 +3,8 @@
 
     python tools/batch.py src/accessors.c
     python tools/batch.py src/accessors.c --flags "-O2 -Xsched=1"
+    python tools/batch.py src/gccold.c --compiler gcc-raw \
+        --assembler /opt/psp-gcc/1.3.1/bin/psp-as
 
 Each function is compiled on its own, so a file can hold hundreds of
 independent functions without them changing each other's codegen.  The
@@ -57,6 +59,9 @@ def main(argv):
     if "--compiler" in argv:
         import os
         os.environ["PSP_CC"] = argv[argv.index("--compiler") + 1]
+    if "--assembler" in argv:
+        import os
+        os.environ["PSP_AS"] = argv[argv.index("--assembler") + 1]
     items = entries(path.read_text(encoding="utf-8"), flags)
     passed = failed = 0
     for addr, source, entry_flags in items:

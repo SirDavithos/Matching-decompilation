@@ -26,6 +26,16 @@ extern int func_15F598(int*);
 extern int func_15484C(int, int, int);
 extern int func_153D94(int, int, int);
 extern int func_15365C(int, int, int);
+extern int func_142B04(int, char*);
+extern void func_1513D8(int, void*);
+extern int func_1F7708(int);
+extern char str_002CF26C[];
+extern char str_002CF3F8[];
+extern char str_002CF404[];
+extern char str_002CF410[];
+extern char str_002D1A18[];
+extern char str_002D36F4[];
+extern int jtbl_00010CE4[];
 
 //@ 146E80 -O2
 int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
@@ -83,3 +93,18 @@ int f(int *p){ if(!p){ func_142C08(0,str_002CF4C0,-2); return 0; } return func_1
 
 //@ 15FC5C -O2
 int f(int *p){ if(!p) return func_142C08(0,str_002D368C,-2); return func_1F76D8(p[0],1); }
+
+//@ 152538 -O2
+int f(unsigned i){ if(i>=2){ func_142C08(0,str_002D1A18,-2); return 0; } return jtbl_00010CE4[i]; }
+
+//@ 14363C -O2
+long long f(int *p){ if(!p){ func_142C08(0,str_002CF26C,-2); return 0; } return *(long long*)((char*)p+8); }
+
+//@ 143C38 -O2
+int f(char *p){ if(!p){ func_142C08(0,str_002CF404,-2); return 0; } if(!*p){ func_142B04(0,str_002CF410); return 0; } return p[1]; }
+
+//@ 143BEC -O2
+void f(int *p){ int v; if(!p){ func_142C08(0,str_002CF3F8,-2); return; } func_1513D8(p[1],&v); *((char*)p+1)=0; }
+
+//@ 15FD78 -O2
+void f(int *p){ if(p){ func_1F7708(p[0]); p[0]=0; p[1]=0; p[2]=0; return; } func_142C08(0,str_002D36F4,-2); }

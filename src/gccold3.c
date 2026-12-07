@@ -50,6 +50,7 @@ extern int func_12C1AC(int);
 extern void func_14F8A0(int);
 extern int func_14F754(void);
 extern void func_160B48(int);
+extern void func_161894(int);
 extern int func_13CC0C(char*);
 extern void func_160920(int);
 extern void func_16067C(int);
@@ -178,3 +179,21 @@ void f(int *p,int a,int b){ if(b && !p[0x16]){ p[0x16]=a; return; } func_14F8A0(
 
 //@ 14F810 -O2
 void f(void){ while(func_14F754()==1) func_160B48(1); }
+
+//@ 14DEA0 -O2
+int f(int *p,int a,int *b){ if(!p[0]){ *b=0; return -1; } return ((int(*)(int,int*))p[0])(a,b); }
+
+//@ 14DED8 -O2
+int f(int *p,int a,int b,int c,int *d){ if(!p[3]){ *d=0; return -1; } return ((int(*)(int,int,int,int*))p[3])(a,b,c,d); }
+
+//@ 14DFD0 -O2
+int f(int *p,int a,int *b){ if(!p[7]){ *b=0; return -1; } return ((int(*)(int,int*))p[7])(a,b); }
+
+//@ 15020C -O2
+void f(int *p){ if(p[0x2F]) ((void(*)(int,int*))p[0x2F])(p[0x30], p); }
+
+//@ 15385C -O2
+void f(int **p){ if(*p){ func_161894(*p); *p=0; } }
+
+//@ 1454B4 -O2
+struct N { struct N *next; struct N *prev; struct N *owner; }; void f(struct N *p){ if(p->next){ if(p->next->prev==p) p->next->prev=p->prev; else p->next->owner=p->prev; } if(p->prev) p->prev->next=p->next; p->next=0; p->prev=0; p->owner=0; }

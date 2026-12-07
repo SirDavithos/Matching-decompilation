@@ -47,6 +47,9 @@ extern char str_002CE8E0[];
 extern char str_002CA5C8[];
 extern char str_002CA6D8[];
 extern int func_12C1AC(int);
+extern void func_14F8A0(int);
+extern int func_14F754(void);
+extern void func_160B48(int);
 extern int func_13CC0C(char*);
 extern void func_160920(int);
 extern void func_16067C(int);
@@ -169,3 +172,9 @@ int f(int *p){ if(!p){ func_13CC0C(str_002CA5C8); return 0; } return func_12C1AC
 
 //@ 128774 -O3
 int f(char *p){ if(!p){ func_13CC0C(str_002CA6D8); return -3; } return (signed char)p[1]; }
+
+//@ 14CB6C -O2
+void f(int *p,int a,int b){ if(b && !p[0x16]){ p[0x16]=a; return; } func_14F8A0(p[0x15]); }
+
+//@ 14F810 -O2
+void f(void){ while(func_14F754()==1) func_160B48(1); }

@@ -51,6 +51,8 @@ extern void func_14F8A0(int);
 extern int func_14F754(void);
 extern void func_160B48(int);
 extern void func_161894(int);
+extern int func_13A7DC(int);
+extern void func_12C6A4(int);
 extern int func_13CC0C(char*);
 extern void func_160920(int);
 extern void func_16067C(int);
@@ -197,3 +199,9 @@ void f(int **p){ if(*p){ func_161894(*p); *p=0; } }
 
 //@ 1454B4 -O2
 struct N { struct N *next; struct N *prev; struct N *owner; }; void f(struct N *p){ if(p->next){ if(p->next->prev==p) p->next->prev=p->prev; else p->next->owner=p->prev; } if(p->prev) p->prev->next=p->next; p->next=0; p->prev=0; p->owner=0; }
+
+//@ 12AEBC -O2
+int f(int *p){ if(!p) return 0; return func_13A7DC(p[1]); }
+
+//@ 157668 -O2
+void f(int *p){ if(p) func_12C6A4(p); }

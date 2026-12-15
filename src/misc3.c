@@ -24,3 +24,21 @@ int *func_1D1290(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_000010C0; p[8]=0; retur
 
 //@ 19CFB8 -O2
 int *func_19CFB8(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_00000750; p[8]=0; p[9]=0; return p; }
+
+//@ 000350 -O2
+void func_000350(void){ *(char*)0x2D46E0 = 1; }
+
+//@ 0004CC -O2
+void *func_0004CC(char *p){ ((void**)p)[1]=(void*)0x2EA780; p[0]=1; return p; }
+
+//@ 000A9C -O2
+void *func_000A9C(void **p){ p[0]=(void*)0x2EA790; return p; }
+
+//@ 01163C -O2
+void func_01163C(int *p){ p[6]=2; p[9]=0; }
+
+//@ 0159B0 -O2
+void *func_0159B0(char *p){ *(int*)p=0; ((int*)p)[1]=0; p[8]=0; return p; }
+
+//@ 019EE4 -O2
+void func_019EE4(int *p,int a){ ((char*)p)[8] = (p[1]^a)==0; }

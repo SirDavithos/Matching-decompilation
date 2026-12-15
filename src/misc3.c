@@ -1,6 +1,5 @@
-/* One-off helpers: a masked tail call, an unguarded virtual call, a
- * save/restore around a library call, and two constructors that install a
- * vtable address.
+/* One-off helpers: calls, constructors, table getters, float wrappers and
+ * field/struct initialisers that matched no larger family.
  */
 
 extern void func_1C3C4C(void*,int,int,unsigned char);
@@ -9,6 +8,11 @@ extern void func_1F78D0(int);
 extern void func_0CF2E4(void*);
 extern char jtbl_000010C0[];
 extern char jtbl_00000750[];
+extern void func_001FAC(int);
+extern void func_0020FC(int);
+extern float func_003370(float);
+extern int ptr_002D89A8[];
+extern int ptr_002D95B4[];
 
 //@ 086904 -O2
 void func_086904(int **p,int a,int b,unsigned char c){ func_1C3C4C(*p,a,b,c); }
@@ -42,3 +46,18 @@ void *func_0159B0(char *p){ *(int*)p=0; ((int*)p)[1]=0; p[8]=0; return p; }
 
 //@ 019EE4 -O2
 void func_019EE4(int *p,int a){ ((char*)p)[8] = (p[1]^a)==0; }
+
+//@ 001E48 -O2
+int func_001E48(int i){ func_001FAC(i); return ptr_002D89A8[i]; }
+
+//@ 001F30 -O2
+int func_001F30(int i){ func_0020FC(i); return ptr_002D95B4[i]; }
+
+//@ 0033CC -O2
+float func_0033CC(float x){ return x * func_003370(x); }
+
+//@ 00342C -O2
+float func_00342C(float x){ return x / func_003370(x); }
+
+//@ 00A8BC -O2
+void *func_00A8BC(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=2; p[5]=5; p[6]=0; p[7]=0; ((char*)p)[0x20]=0; return p; }

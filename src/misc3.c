@@ -13,6 +13,9 @@ extern void func_0020FC(int);
 extern float func_003370(float);
 extern int ptr_002D89A8[];
 extern int ptr_002D95B4[];
+extern void func_00CDA0(int,int,int);
+extern void func_00E8D8(int,int);
+extern char jtbl_0001CE34[];
 
 //@ 086904 -O2
 void func_086904(int **p,int a,int b,unsigned char c){ func_1C3C4C(*p,a,b,c); }
@@ -61,3 +64,24 @@ float func_00342C(float x){ return x / func_003370(x); }
 
 //@ 00A8BC -O2
 void *func_00A8BC(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=2; p[5]=5; p[6]=0; p[7]=0; ((char*)p)[0x20]=0; return p; }
+
+//@ 00B6A8 -O2
+void *func_00B6A8(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=0; p[5]=-1; ((char*)p)[0x18]=0; return p; }
+
+//@ 00CA20 -O2
+void func_00CA20(int a){ func_00CDA0(a,0,0); }
+
+//@ 00E4DC -O2
+void *func_00E4DC(int *p){ p[0]=0; p[1]=100; ((float*)p)[2]=0.01f; p[3]=0; return p; }
+
+//@ 00E928 -O2
+void func_00E928(int a,int n){ func_00E8D8(a,n*100); }
+
+//@ 00EE70 -O2
+void func_00EE70(int *p,float *s){ ((float*)p)[5]=s[0]; ((float*)p)[6]=s[1]; ((float*)p)[7]=0.0f; }
+
+//@ 00EE8C -O2
+void func_00EE8C(int *p,float *s){ ((float*)p)[8]=s[0]; ((float*)p)[9]=s[1]; ((float*)p)[10]=0.0f; }
+
+//@ 00F500 -O2
+void *func_00F500(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=*(int*)jtbl_0001CE34; return p; }

@@ -38,6 +38,7 @@ typedef struct N { struct N *prev; struct N *next; } N;
 extern int func_0E7780(char*,char*);
 extern int jtbl_0001F5A8[];
 extern char func_01FFC0[];
+extern int func_0EA290(void);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -469,3 +470,24 @@ void func_0E9034(int e){ ((char*)func_01FFC0)[e*152+8]=0; }
 
 //@ 0E94DC -O2
 int func_0E94DC(void){ return *(int*)(*(int*)0x2E51F4 + 0x104) == 1; }
+
+//@ 0EA060 -O2
+void func_0EA060(int *p,int a,int b,int c,unsigned char d){ p[1]=a; p[2]=b; p[5]=c; ((char*)p)[0x18]=d; }
+
+//@ 0EA2E0 -O2
+int func_0EA2E0(void){ return func_0EA290() != 0; }
+
+//@ 0EAE34 -O2
+int *func_0EAE34(int u,int *e){ int *v=*(int**)e; int *q=*(int**)(e+1); v[1]=(int)q; q[0]=*(int*)e; v[2]=e[2]+v[2]+0x10; return v; }
+
+//@ 0EAF28 -O2
+void func_0EAF28(int *p,unsigned char c){ p[3]=(p[3]&0xFFFF00FF)|(c<<8); }
+
+//@ 0EAF4C -O2
+void func_0EAF4C(int *p){ p[3] |= 1; }
+
+//@ 0EAF5C -O2
+void func_0EAF5C(int *p){ p[3] &= ~1; }
+
+//@ 0EC10C -O2
+void func_0EC10C(int u,unsigned char c){ *(char*)0x2E5204 = c; }

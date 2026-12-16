@@ -41,6 +41,10 @@ extern char func_01FFC0[];
 extern int func_0EA290(void);
 extern void func_1F7690(int*);
 extern char data_002EB9A8[];
+extern int func_0E6C44(void);
+extern float data_002E564C;
+extern void func_0EEE48(int*);
+extern char data_002EB9E8[];
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -511,3 +515,27 @@ char *func_0ED1AC(int **p){ char *q=(char*)*p; int e=((int*)q)[0x3D0]; return q 
 
 //@ 0ED9CC -O2
 void func_0ED9CC(void){ *(int*)0x2E5638 = func_1F7728(); }
+
+//@ 0EDF5C -O2
+void func_0EDF5C(float *p,float a,float b){ p[1]=a; p[2]=b; ((char*)p)[0x28]=0; }
+
+//@ 0EDF6C -O2
+void func_0EDF6C(int *p,int a,int b,int c,int d){ p[4]=a; p[5]=b; p[6]=c; p[7]=d; }
+
+//@ 0EDFC0 -O2
+void func_0EDFC0(float *p,float a,float b){ p[8]=a; p[9]=b; ((char*)p)[0x28]=0; }
+
+//@ 0EE668 -O2
+void func_0EE668(void){ data_002E564C = 1.0f / (float)func_0E6C44(); }
+
+//@ 0EEAB4 -O2
+unsigned char *func_0EEAB4(unsigned char *p,unsigned short v){ *p++ = v >> 8; *p = v & 0xFF; return p + 1; }
+
+//@ 0EEB14 -O2
+unsigned char *func_0EEB14(unsigned char *in,unsigned short *out){ unsigned short hi = (unsigned short)((*in++ << 8) & 0xFF00); unsigned short v = hi | (*in++ & 0xFF); *out = (unsigned short)v; return in; }
+
+//@ 0EEED0 -O2
+int *func_0EEED0(int *p){ func_0EEE48(p); p[2] = (int)data_002EB9E8; return p; }
+
+//@ 0EF67C -O2
+void func_0EF67C(float *p,int v){ p[0x43]=(float)v; ((char*)p)[0x49]=1; }

@@ -70,6 +70,7 @@ extern int jtbl_000026AC[];
 extern int data_002E8E10;
 extern int data_002E8E14;
 extern void func_1158CC(int);
+extern float func_115884(float);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -678,3 +679,15 @@ void func_1175A0(float *p,float a,float b,float c){ p[0]=a; p[1]=b; p[2]=c; p[3]
 
 //@ 1175FC -O2
 float func_1175FC(float *a,float *b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+
+//@ 11762C -O2
+float func_11762C(float *p){ return func_115884(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]); }
+
+//@ 117664 -O2
+float func_117664(float *p){ return p[0]*p[0]+p[1]*p[1]+p[2]*p[2]; }
+
+//@ 117688 -O2
+void func_117688(float *o,float *i,float s){ float x=i[0]*s; float y=i[1]*s; float z=i[2]*s; o[0]=x; o[1]=y; o[2]=z; o[3]=1.0f; }
+
+//@ 117778 -O2
+void func_117778(float *o,float *i){ o[0]=i[12]; o[1]=i[13]; o[2]=i[14]; o[3]=1.0f; }

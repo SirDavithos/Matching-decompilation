@@ -77,6 +77,10 @@ extern int jtbl_0000F380;
 extern int jtbl_0000F3A4[];
 extern int jtbl_0000F3AC[];
 extern int jtbl_0000F65C;
+extern void func_13D534(int);
+extern int func_0FDB88(int,char*,int);
+extern char str_002CE2A0[];
+extern void func_13C994(char*,int,char*,char*);
 
 //@ 146E80 -O2
 int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
@@ -275,3 +279,21 @@ void f(int a){ ((void(*)(int))jtbl_0000F65C)(a); }
 
 //@ 13A810 -O3
 short f(char *p,int i){ return *(short*)(p+i*2+0xDA); }
+
+//@ 13A964 -O2
+void f(int *p){ func_13D534(p[2]); p[1]=0; }
+
+//@ 13B030 -O3
+int f(int a){ return func_0FDB88(a,str_002CE2A0,4) == 0; }
+
+//@ 13D3E8 -O3
+void f(char *p,int b,char *q){ func_13C994(q,b,p+0x30,p+0x32); }
+
+//@ 13D414 -O3
+void f(short *o,short *x,short *y){ o[0x14]=x[0]; o[0x15]=y[0]; o[0x16]=x[1]; o[0x17]=y[1]; }
+
+//@ 13D438 -O3
+void f(short *o,short *x,short *y){ x[0]=o[0x14]; y[0]=o[0x15]; x[1]=o[0x16]; y[1]=o[0x17]; }
+
+//@ 13D45C -O1
+void f(short *p,short a,short b,short c){ p[0x1C]=c; p[0x1A]=a; p[0x1B]=b; }

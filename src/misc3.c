@@ -34,6 +34,10 @@ extern int func_15F700(char*);
 extern int func_1F7268(void);
 extern int func_1F7728(void);
 extern char data_002EB7F8[];
+typedef struct N { struct N *prev; struct N *next; } N;
+extern int func_0E7780(char*,char*);
+extern int jtbl_0001F5A8[];
+extern char func_01FFC0[];
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -444,3 +448,24 @@ void func_0E6E68(void){ *(char*)0x2E5101 = func_1F7268() != 0; }
 
 //@ 0E6FB8 -O2
 void *func_0E6FB8(int *p,int a,int b){ p[4]=(int)data_002EB7F8; p[0]=0; p[1]=0; p[2]=b; p[3]=a; return p; }
+
+//@ 0E7028 -O2
+void func_0E7028(int *p){ char *t=(char*)((int*)p)[4]+0x18; short o=*(short*)t; void (*fn)(char*)=((void(**)(char*))t)[1]; fn((char*)p+o); }
+
+//@ 0E71F4 -O2
+int func_0E71F4(void){ return jtbl_0001F5A8[*(int*)0x2E5118]; }
+
+//@ 0E7718 -O2
+void func_0E7718(char *p){ func_0E7780(p,p+0x88); }
+
+//@ 0E77F4 -O2
+void func_0E77F4(int u,N *n){ N *next=n->next; n->prev->next=next; next->prev=n->prev; n->prev=0; n->next=0; }
+
+//@ 0E7898 -O2
+void *func_0E7898(int *p,int v){ p[0]=v; p[1]=v; return p; }
+
+//@ 0E9034 -O2
+void func_0E9034(int e){ ((char*)func_01FFC0)[e*152+8]=0; }
+
+//@ 0E94DC -O2
+int func_0E94DC(void){ return *(int*)(*(int*)0x2E51F4 + 0x104) == 1; }

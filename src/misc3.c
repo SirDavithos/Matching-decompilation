@@ -71,6 +71,16 @@ extern int data_002E8E10;
 extern int data_002E8E14;
 extern void func_1158CC(int);
 extern float func_115884(float);
+extern void func_11E1A0(char*,float,float,float);
+extern float jtbl_000A69A8[];
+extern float jtbl_000A6AA0[];
+extern void func_165804(int);
+extern void func_1657C8(int,int,int);
+extern void func_115F58(char*,int);
+extern int data_002E8F4C;
+extern int data_002E8F50;
+extern int data_002E8F80;
+extern char data_002E8F90[];
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -691,3 +701,24 @@ void func_117688(float *o,float *i,float s){ float x=i[0]*s; float y=i[1]*s; flo
 
 //@ 117778 -O2
 void func_117778(float *o,float *i){ o[0]=i[12]; o[1]=i[13]; o[2]=i[14]; o[3]=1.0f; }
+
+//@ 11DCCC -O2
+void func_11DCCC(float *p){ func_11E1A0((char*)p+0x70,p[0x21],p[0x22],p[0x23]); }
+
+//@ 11EF28 -O2
+void func_11EF28(float a,float b){ jtbl_000A69A8[1]=a; jtbl_000A69A8[0]=b; jtbl_000A6AA0[1]=a; jtbl_000A6AA0[0]=b; }
+
+//@ 11F4B4 -O2
+void func_11F4B4(int a){ *(int*)0x2E8F58 = a; func_165804(a); }
+
+//@ 11F50C -O2
+void func_11F50C(int a,int b,int c){ data_002E8F4C=a; data_002E8F50=b; *(int*)0x2E8F54=c; func_1657C8(a,b,c); }
+
+//@ 11F53C -O2
+void func_11F53C(int a){ func_115F58(data_002E8F90,a); }
+
+//@ 11F560 -O2
+int func_11F560(int i){ return i*164+8; }
+
+//@ 11F70C -O2
+int func_11F70C(int a){ data_002E8F80=a; return 1; }

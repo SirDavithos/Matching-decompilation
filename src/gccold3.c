@@ -64,6 +64,13 @@ extern int jtbl_00010CE4[];
 extern void func_127BB4(int);
 extern void func_139438(int);
 extern void func_13A8AC(int);
+extern void func_0FE040(int,int);
+extern void func_0FE10C(int,int,int);
+extern void func_0FDFB0(int,int);
+extern void func_15F9E4(int,int,int);
+extern void func_0FD4A4(int,int,int);
+extern int jtbl_0000CE20;
+extern int jtbl_0000CE24;
 
 //@ 146E80 -O2
 int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
@@ -217,3 +224,24 @@ void f(int *p,int v){ p[0xE]=v; func_139438(p[1]); }
 
 //@ 12ADD0 -O2
 void f(int *p,int v){ p[0x29]=v; func_13A8AC(p[1]); }
+
+//@ 12EE70 -O2
+void f(int a,int b,int c){ func_0FE040(a,c); }
+
+//@ 12EE8C -O2
+void f(int a,int b,int c,int d){ func_0FE10C(a,c,d); }
+
+//@ 12EEAC -O2
+void f(int a,int b,int c){ func_0FDFB0(a,c); }
+
+//@ 12EEC8 -O2
+void f(int a,int b,int c,int d){ func_15F9E4(a,c,d); }
+
+//@ 12EEE8 -O2
+void f(int a,int b,int c,int d){ func_0FD4A4(a,c,d); }
+
+//@ 132E64 -O3
+void f(int a,int b){ jtbl_0000CE20=a; jtbl_0000CE24=b; }
+
+//@ 13479C -O3
+int f(int **p){ int *o=(int*)p[5]; return ((int(*)(int*,int))((int*)o[0])[9])(o,0) >> 1; }

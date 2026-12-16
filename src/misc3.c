@@ -663,3 +663,18 @@ void func_10CB28(void){ data_002E8E14 = 0; data_002E8E10 = -1; }
 
 //@ 11665C -O2
 void func_11665C(int *p,int a,int b){ p[0]=b; p[2]=a; p[3]=a; p[1]=0; func_1158CC(a); }
+
+//@ 116688 -O2
+void func_116688(int *p){ int a=p[2]; p[1]=0; p[3]=a; func_1158CC(a); }
+
+//@ 117434 -O2
+void func_117434(float *o,float *i,float s){ o[0]=i[0]*s; o[1]=i[1]*s; o[2]=i[2]*s; }
+
+//@ 11745C -O2
+void func_11745C(float *o,float *a,float *b){ o[0]=a[0]-b[0]; o[1]=a[1]-b[1]; o[2]=a[2]-b[2]; }
+
+//@ 1175A0 -O2
+void func_1175A0(float *p,float a,float b,float c){ p[0]=a; p[1]=b; p[2]=c; p[3]=1.0f; }
+
+//@ 1175FC -O2
+float func_1175FC(float *a,float *b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }

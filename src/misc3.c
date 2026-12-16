@@ -49,6 +49,9 @@ extern void func_1162C4(char*,char*,int);
 extern void func_116468(char*,char*);
 extern void func_10EA20(int);
 extern char data_002EBA30[];
+extern void func_0F24DC(int,int,int);
+extern void func_0F3CDC(int*,unsigned char);
+extern void func_0F5070(int*,int);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -567,3 +570,24 @@ int func_0F194C(int *p,int i){ return p[1] + i*64; }
 
 //@ 0F1BDC -O2
 void func_0F1BDC(float *p){ p[0]=1.0f; p[1]=0.0f; p[2]=0.0f; p[3]=1.0f; p[4]=0.0f; p[5]=0.0f; p[6]=1.0f; p[7]=1.0f; p[8]=1.0f; p[9]=1.0f; }
+
+//@ 0F1C14 -O2
+void func_0F1C14(float *p){ p[0]=1.0f; p[1]=0.0f; p[2]=0.0f; p[3]=1.0f; p[4]=0.0f; p[5]=0.0f; }
+
+//@ 0F1C3C -O2
+void func_0F1C3C(float *p,float a,float b,float c,float d,float e,float g){ p[0]=a; p[1]=b; p[2]=c; p[3]=d; p[4]=e; p[5]=g; }
+
+//@ 0F1DC4 -O2
+void func_0F1DC4(int *p,int a,int b,int i){ func_0F24DC(p[i],a,b); }
+
+//@ 0F28A8 -O2
+int func_0F28A8(int *p,int v){ int base=p[8]; int *q=(int*)((char*)p+p[10]*4); p[8]=base+v; return q[6]+base; }
+
+//@ 0F37DC -O2
+void func_0F37DC(float *p,float a,float b,float c,float d,float e,float g){ p[2]=a; p[3]=b; p[4]=c; p[5]=d; p[6]=e; p[7]=g; }
+
+//@ 0F40B4 -O2
+void func_0F40B4(int *p,unsigned char c){ func_0F3CDC(p,c); }
+
+//@ 0F516C -O2
+void func_0F516C(int *p){ p[0x11]=1; func_0F5070(p,1); }

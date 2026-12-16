@@ -34,6 +34,12 @@ extern void func_046D24(int*);
 extern void func_06DEE8(int,int,int);
 extern void func_07D818(int*);
 extern char data_002EB344[];
+extern void func_0808F8(int*,int,int,int);
+extern void func_0EF45C(int,int,int);
+extern void func_0F0C48(char*,int,int,int);
+extern void func_1164CC(char*,char*);
+extern void func_1C4E68(int,int,int,int,int,int);
+extern void func_084354(char*);
 
 //@ 086904 -O2
 void func_086904(int **p,int a,int b,unsigned char c){ func_1C3C4C(*p,a,b,c); }
@@ -166,3 +172,21 @@ void func_070628(int a){ func_06DEE8(a,1,0x53); }
 
 //@ 07EA3C -O2
 void *func_07EA3C(int *p){ func_07D818(p); p[2]=(int)data_002EB344; return p; }
+
+//@ 080F34 -O2
+void func_080F34(int *p,int a,int b){ p[4]=a; p[5]=b; func_0808F8(p,a,b,1); }
+
+//@ 083E00 -O2
+void func_083E00(int *p,int a){ func_0EF45C(p[0x17],a,0); }
+
+//@ 084710 -O2
+void func_084710(char *p,unsigned char a,unsigned char b,unsigned char c){ func_0F0C48(p+0x13C,a,b,c); }
+
+//@ 084738 -O2
+void func_084738(char *p){ char *q=p+0x10; func_1164CC(q,q); }
+
+//@ 086124 -O2
+void func_086124(int **p,int a,int b,int c,int d,unsigned char e){ func_1C4E68((int)*p,a,b,c,d,e); }
+
+//@ 086144 -O2
+void func_086144(int **p){ func_084354((char*)*p+0x70); }

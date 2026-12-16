@@ -52,6 +52,12 @@ extern char data_002EBA30[];
 extern void func_0F24DC(int,int,int);
 extern void func_0F3CDC(int*,unsigned char);
 extern void func_0F5070(int*,int);
+extern void func_0FA494(char*,char*);
+extern void func_0FD178(char*,int);
+extern void func_102C08(int,int,int);
+extern void func_10295C(char*,int,int);
+extern void func_101ECC(char*,int);
+extern void func_102500(char*,int);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -591,3 +597,27 @@ void func_0F40B4(int *p,unsigned char c){ func_0F3CDC(p,c); }
 
 //@ 0F516C -O2
 void func_0F516C(int *p){ p[0x11]=1; func_0F5070(p,1); }
+
+//@ 0FAD64 -O2
+void func_0FAD64(char *p,char *q){ func_0FA494(p,q+0x20); }
+
+//@ 0FAE90 -O2
+void func_0FAE90(float *p,float *a,float *b){ *a=p[0x27]; *b=p[0x28]; }
+
+//@ 0FD200 -O2
+void func_0FD200(int a){ func_0FD178((char*)*(int*)0x2E8574,a); }
+
+//@ 0FD62C -O2
+void func_0FD62C(int a){ func_102C08(a,0,10); }
+
+//@ 0FD64C -O2
+void func_0FD64C(int a,int b){ func_10295C((char*)*(int*)0x2E8574,a,b); }
+
+//@ 0FD720 -O2
+void func_0FD720(int a){ func_101ECC((char*)*(int*)0x2E8574,a); }
+
+//@ 0FD744 -O2
+void func_0FD744(int a){ func_102500((char*)*(int*)0x2E8574,a); }
+
+//@ 0FD778 -O2
+int func_0FD778(void){ int *g=*(int**)0x2E8574; int v=g[0x16]*1103515245+12345; g[0x16]=v; return v&0x7FFFFFFF; }

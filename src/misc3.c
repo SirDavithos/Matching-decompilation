@@ -65,6 +65,10 @@ extern void func_105F44(int,int,int);
 extern float data_002E8DD0[];
 extern int data_002E8DDC;
 extern int data_002E8DE0;
+extern void func_165120(int,int,int,int,int);
+extern int jtbl_000026AC[];
+extern int data_002E8E10;
+extern int data_002E8E14;
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -646,3 +650,12 @@ void func_10A6A4(float a,float b,float c){ data_002E8DD0[0]=a; data_002E8DD0[1]=
 
 //@ 10AFB8 -O2
 void func_10AFB8(int a,int b){ data_002E8DDC=a; data_002E8DE0=b; }
+
+//@ 10B214 -O2
+void func_10B214(void){ *(int*)0x2E8DE4 = 1; }
+
+//@ 10CAF8 -O2
+void func_10CAF8(int a,int b,int c){ func_165120(a, jtbl_000026AC[0] | 0x800000, c, 0, b); }
+
+//@ 10CB28 -O2
+void func_10CB28(void){ data_002E8E14 = 0; data_002E8E10 = -1; }

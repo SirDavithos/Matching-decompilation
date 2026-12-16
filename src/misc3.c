@@ -17,6 +17,10 @@ extern int ptr_002DC058[];
 extern int ptr_002DC294[];
 extern void func_0F9A48(int,int,int);
 extern signed char jtbl_0001CC70[];
+extern void func_0C6B28(int*);
+extern void func_0C7388(int*);
+extern void func_1E7158(int,int,int,int,int);
+extern void func_0F5064(int);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -322,3 +326,24 @@ void func_0B2D28(int *p,int i,int v){ ((int*)((char*)p+i*4))[0x1E]=v; }
 
 //@ 0B3A98 -O2
 void func_0B3A98(int a){ func_0F9A48(a,0,8); }
+
+//@ 0C67E4 -O2
+void *func_0C67E4(int *p){ p[0]=0; ((char*)p)[4]=0; ((char*)p)[5]=0; func_0C6B28(p); return p; }
+
+//@ 0C748C -O2
+void *func_0C748C(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; func_0C7388(p); return p; }
+
+//@ 0CD034 -O2
+void func_0CD034(unsigned char c){ *(char*)0x2E46E0 = c; }
+
+//@ 0CD050 -O2
+void func_0CD050(int x){ *(int*)0x2E46E4 = x*1000000; }
+
+//@ 0CD078 -O2
+void func_0CD078(int x){ *(int*)0x2E46E8 = x*1000000; }
+
+//@ 0CFF90 -O2
+void func_0CFF90(int **p,int b,int c){ func_1E7158((int)*p,b,0,0xE40,c); }
+
+//@ 0CFFB8 -O2
+void func_0CFFB8(int **p){ func_0F5064(((int*)*p)[1]); }

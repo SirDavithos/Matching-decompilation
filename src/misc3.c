@@ -81,6 +81,7 @@ extern int data_002E8F4C;
 extern int data_002E8F50;
 extern int data_002E8F80;
 extern char data_002E8F90[];
+extern void func_122638(int);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -722,3 +723,9 @@ int func_11F560(int i){ return i*164+8; }
 
 //@ 11F70C -O2
 int func_11F70C(int a){ data_002E8F80=a; return 1; }
+
+//@ 1228A4 -O2
+void func_1228A4(int a,int b,int c){ func_122638(a*10007 + b*7 + c); }
+
+//@ 1228D8 -O2
+void func_1228D8(int a,int b){ func_122638(a*7 + b); }

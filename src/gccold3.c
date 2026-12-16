@@ -61,6 +61,9 @@ extern int func_14DDA0(void);
 extern void func_14EE00(void);
 extern char str_002CE278[];
 extern int jtbl_00010CE4[];
+extern void func_127BB4(int);
+extern void func_139438(int);
+extern void func_13A8AC(int);
 
 //@ 146E80 -O2
 int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
@@ -205,3 +208,12 @@ int f(int *p){ if(!p) return 0; return func_13A7DC(p[1]); }
 
 //@ 157668 -O2
 void f(int *p){ if(p) func_12C6A4(p); }
+
+//@ 12649C -O2
+void f(int *p,int v){ func_127BB4(p[7]); p[0x63]=v; }
+
+//@ 12AA84 -O2
+void f(int *p,int v){ p[0xE]=v; func_139438(p[1]); }
+
+//@ 12ADD0 -O2
+void f(int *p,int v){ p[0x29]=v; func_13A8AC(p[1]); }

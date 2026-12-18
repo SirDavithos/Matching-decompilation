@@ -81,6 +81,9 @@ extern void func_13D534(int);
 extern int func_0FDB88(int,char*,int);
 extern char str_002CE2A0[];
 extern void func_13C994(char*,int,char*,char*);
+extern int jtbl_0000E16C;
+extern int jtbl_0000E170;
+extern char str_002CCCA4[];
 
 //@ 146E80 -O2
 int f(int x){ int *p=(int*)func_14A574(x); if(!p) return 0; return p[6]; }
@@ -297,3 +300,33 @@ void f(short *o,short *x,short *y){ x[0]=o[0x14]; y[0]=o[0x15]; x[1]=o[0x16]; y[
 
 //@ 13D45C -O1
 void f(short *p,short a,short b,short c){ p[0x1C]=c; p[0x1A]=a; p[0x1B]=b; }
+
+//@ 131200 -O3
+void f(char*p,int a){ p[0x2C]=a; if(a==1) *(int*)(p+0x14)=0; }
+
+//@ 1330C8 -O3
+int f(int*p){ if(!p){ char*s=str_002CCCA4; int z=0; if(jtbl_0000CE20) ((int(*)(int,char*,int))jtbl_0000CE20)(jtbl_0000CE24,s,z); return 0; } return p[5]; }
+
+//@ 133118 -O3
+int f(int*p){ if(!p){ char*s=str_002CCCA4; int z=0; if(jtbl_0000CE20) ((int(*)(int,char*,int))jtbl_0000CE20)(jtbl_0000CE24,s,z); return 0; } return ((char*)p)[2]; }
+
+//@ 134994 -O3
+void f(void){ if(!jtbl_0000E170) jtbl_0000E16C=0; jtbl_0000E170++; }
+
+//@ 1349B4 -O3
+void f(void){ jtbl_0000E170--; if(!jtbl_0000E170) jtbl_0000E16C=0; }
+
+//@ 134F58 -O3
+void f(char*p){ if(p && p[1]) p[1]=0; }
+
+//@ 135B80 -O3
+int f(int*p,int i){ if(!p) return 0; return p[i+3]; }
+
+//@ 135C28 -O3
+void f(char*p){ if(p && p[1]) p[1]=0; }
+
+//@ 13A94C -O3
+void f(int*p){ if(!p[1]) p[1]=1; }
+
+//@ 13A8AC -O3
+void f(int*p,int a){ if(!a){ p[0x2B]=0; return; } p[0x2B]=1; }

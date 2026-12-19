@@ -22,8 +22,8 @@ with the original toolchain produces the exact same executable.
 | **G3 symbols** | `.text` is partitioned into 6,391 functions, every `jal` target is a function start, and all 52,101 symbols are unique and assemble. | **PASS** |
 | **G4 toolchain** | 41 of 41 probe functions compile to the original bytes with SN Systems `pspsnc 1.2.7503.0`. | **PASS** |
 
-**Progress:** 1354 of 6,391 functions matched (21.19%), covering 37,168 of
-2,060,888 `.text` bytes (1.80%). The matched set is deliberately biased toward
+**Progress:** 1362 of 6,391 functions matched (21.31%), covering 37,648 of
+2,060,888 `.text` bytes (1.83%). The matched set is deliberately biased toward
 very small functions; byte coverage is the honest number. `python
 tools/progress.py` prints both.
 
@@ -625,22 +625,22 @@ $ python tools/batch.py src/gccold2.c --compiler gcc-raw --assembler /opt/psp-gc
 $ python tools/batch.py src/misc4.c
 2 passed, 0 failed of 2
 $ python tools/batch.py src/gccold3.c --compiler gcc-raw --assembler /opt/psp-gcc/1.3.1/bin/psp-as
-135 passed, 0 failed of 135
+143 passed, 0 failed of 143
 ```
 
-That is **1354 unique functions** matched byte for byte: 1327 markers across
+That is **1362 unique functions** matched byte for byte: 1335 markers across
 `src/*.c` (119 accessors, 207 leaves, 145 three-instruction leaves, 33
 four/five-instruction leaves, 7 misc, 5 misc2, 28 five, 7 six, 2 seven, 7 eight,
 2 nine, 2 ten, 17 eleven, 152 twelve, 2 thirteen, 13 fourteen, 11 sixteen,
 10 seventeen, 14 eighteen, 8 nineteen, 34 twenty, 17 twentyone, 4 twentytwo,
 9 twentythree, 14 vdtor, 6 vdtor2, 6 vcall, 6 stateinit, 10 tablelookup,
 5 assertrange, 5 modtable, 3 loadresult, 4 emitcall, 210 misc3, 13 gcc1, 4 gcc2,
-14 gcc3, 18 gccold, 17 gccold2, 2 misc4, 135 gccold3) plus 27
+14 gcc3, 18 gccold, 17 gccold2, 2 misc4, 143 gccold3) plus 27
 curated probes that are not repeated in a source file.
 
-The last 201 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
+The last 209 are the psp-gcc 3.3.3 half of the binary: 13 constant returns
 (`addiu $v0,$zero,K`), four guarded stores (`beq`+`nop`), 13 globals /
-`long long` loads (`$v1` address temporary, low word first), and 170 functions
+`long long` loads (`$v1` address temporary, low word first), and 178 functions
 that only match when the 2004 `psp-as` turns moves into `addu rd,rs,$zero`.
 Each entry records its own optimization level after the address, so a file can
 mix `-O2` and `-O3`.
@@ -790,7 +790,7 @@ python tools/batch.py src/misc3.c                                          # 5/5
 python tools/batch.py src/gccold.c --compiler gcc-raw --assembler /opt/psp-gcc/1.3.1/bin/psp-as   # 18/18
 python tools/batch.py src/gccold2.c --compiler gcc-raw --assembler /opt/psp-gcc/1.3.1/bin/psp-as  # 17/17
 python tools/batch.py src/misc4.c                                          # 2/2
-python tools/batch.py src/gccold3.c --compiler gcc-raw --assembler /opt/psp-gcc/1.3.1/bin/psp-as  # 135/135
+python tools/batch.py src/gccold3.c --compiler gcc-raw --assembler /opt/psp-gcc/1.3.1/bin/psp-as  # 143/143
 python tools/match.py 0x00004D5C src/probe_04D5C.c --all --show
 ```
 
@@ -809,7 +809,7 @@ disassemblies.
 | 2 | G2 — byte-identical `.text` round-trip | done |
 | 3 | Symbol map: collapse 108k relocations into named strings, vtables and jump tables; separate game code from statically linked Sony libc/libstdc++ | done |
 | 4 | Compiler identification and first matched functions: **SN Systems `pspsnc` 1.2.7503.0**, `-O2 -G0`; 41/41 probe functions byte-identical | done |
-| 5 | Scale up, subsystem by subsystem. 1354 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves, 152 framed-call wrappers, 13 register/constant-argument wrappers, 11 guarded calls, 10 field helpers, 14 call sequences, 8 half-scale helpers, 34 deleting destructors, 17 five-argument wrappers, 4 guarded releases, 20 guarded deleting destructors, 9 adjusted-argument wrappers, 6 guarded virtual calls, 6 state resets, 10 table lookups, 5 range assertions, 5 modulo-table helpers, 3 result loaders, 4 emit-call pairs, 210 one-off helpers, 135 psp-gcc functions, 18 + 17 + 135 functions from the 2004 `psp-as` family, 2 snc zero-fill wrappers. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`-`0x1Fxx` getters need the default) | in progress |
+| 5 | Scale up, subsystem by subsystem. 1362 functions matched byte for byte: 41 curated probes, 119 pattern-batched accessors, 207 two-instruction leaves, 145 three-instruction leaves, 33 four/five-instruction leaves, 7 misc, 5 misc2, 28 five-instruction leaves, 7 six-instruction leaves, 2 seven-instruction leaves, 7 eight-instruction leaves, 152 framed-call wrappers, 13 register/constant-argument wrappers, 11 guarded calls, 10 field helpers, 14 call sequences, 8 half-scale helpers, 34 deleting destructors, 17 five-argument wrappers, 4 guarded releases, 20 guarded deleting destructors, 9 adjusted-argument wrappers, 6 guarded virtual calls, 6 state resets, 10 table lookups, 5 range assertions, 5 modulo-table helpers, 3 result loaders, 4 emit-call pairs, 210 one-off helpers, 143 psp-gcc functions, 18 + 17 + 143 functions from the 2004 `psp-as` family, 2 snc zero-fill wrappers. The scheduler level is recorded per function (`0x4D5C` needs `-Xsched=1`, the `0x1Axx`-`0x1Fxx` getters need the default) | in progress |
 
 Stage 4 is the go/no-go and it passed: the compiler is known and reproducible,
 so a function can be matched by writing C and running one command. Everything

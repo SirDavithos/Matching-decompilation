@@ -109,6 +109,11 @@ extern char jtbl_000A7068[];
 extern char jtbl_000A9140[];
 extern int jtbl_0000E1A0;
 extern char jtbl_0000E1A4[];
+extern void func_13F2E8(int);
+extern void func_1336B8(void);
+extern int jtbl_0000F37C;
+extern char jtbl_000B0290[];
+extern int jtbl_00004DF0;
 extern int func_12C1F8(int);
 extern int func_12C72C(int);
 extern int func_12BBE8(int,int);
@@ -506,6 +511,18 @@ void f(void){ if(jtbl_0000E1A0==0) func_0FDF7C(jtbl_0000E1A4,0,0x198); jtbl_0000
 
 //@ 134D44 -O3
 void f(void){ if(--jtbl_0000E1A0==0) func_0FDF7C(jtbl_0000E1A4,0,0x198); }
+
+//@ 1365C4 -O3
+void f(char *p){ if(!p) return; if(!p[1]) return; if(*(int*)(p+0x24)==1){ p[1]=0; return; } func_13F2E8(*(int*)(p+0x20)); p[1]=0; }
+
+//@ 136654 -O3
+void f(void){ if(jtbl_0000F37C==0) func_0FDF7C(jtbl_000B0290,0,0x100); jtbl_0000F37C++; }
+
+//@ 1366A4 -O3
+void f(void){ if(--jtbl_0000F37C==0) func_0FDF7C(jtbl_000B0290,0,0x100); }
+
+//@ 1310F0 -O3
+void f(void){ if(--jtbl_00004DF0==0) func_1336B8(); }
 
 //@ 164D80 -O2
 void f(void){ func_1644F4(0); }

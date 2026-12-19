@@ -680,7 +680,7 @@ Two getter/setter pairs (`0490C8`, `04942C`) show the reverse: the target adds
 load offset, where snc folds the whole displacement into `ori 0xABBC` and uses
 offset 0. Same address, two words off.
 
-A second gcc family is visible but not reproducible: `1310F0`, `13F0F0`,
+A second gcc family is visible but not reproducible: `13F0F0`,
 `1306E4`, `14DD68`, `12D1EC`, `134D8C`, `14F254` and `14CADC` are structurally
 gcc but allocate scratch temporaries to `$a1`/`$a2` (and hoist a global load
 above the prologue) where psp-gcc 3.3.3 always picks `$v0`/`$v1`. No 3.3.3 flag

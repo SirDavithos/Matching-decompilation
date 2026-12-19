@@ -524,6 +524,12 @@ void f(void){ if(--jtbl_0000F37C==0) func_0FDF7C(jtbl_000B0290,0,0x100); }
 //@ 1310F0 -O3
 void f(void){ if(--jtbl_00004DF0==0) func_1336B8(); }
 
+//@ 13D518 -O3
+void f(int *p){ if(!p[3]){ p[3]=1; p[4]=0; } }
+
+//@ 1443F0 -O2
+int f(char *p,unsigned n){ int s=0; unsigned i; for(i=0;i<n;i++) s+=p[i]*(i+1); return s; }
+
 //@ 164D80 -O2
 void f(void){ func_1644F4(0); }
 

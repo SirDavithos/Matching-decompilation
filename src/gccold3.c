@@ -77,10 +77,47 @@ extern int jtbl_0000F380;
 extern int jtbl_0000F3A4[];
 extern int jtbl_0000F3AC[];
 extern int jtbl_0000F65C;
+extern int func_15FA80(int,int);
+extern int func_15FA88(int,int);
+extern void func_146CE4(int,int);
+extern int func_0FE084(int);
+extern int func_0105C0;
+extern int func_0105C8;
+extern int jtbl_000105CC;
+extern void func_155CA4(int);
+extern void func_14A838(int,int);
+extern void func_14B790(int,int,int,int);
+extern void func_14BF98(int,int,int,int,int);
+extern int data_002EA504;
+extern int jtbl_000107FC;
+extern int jtbl_00010800;
+extern int jtbl_000109A8;
+extern int jtbl_000109AC;
+extern void func_14C800(int);
+extern int func_14D348(int);
+extern void func_1F75B0(int);
+extern int jtbl_000109C4[];
+extern int jtbl_000109C8[];
+extern void func_14F7B0(int);
+extern void func_14FDC0(int,int);
+extern void func_151768(int,int,int);
+extern int func_1556BC(int);
+extern int func_12C1F8(int);
+extern int func_12C72C(int);
+extern int func_12BBE8(int,int);
+extern int func_12C8A4(int);
+extern void func_1F7778(int);
+extern void func_1616B8(int,int,int,int);
+extern void func_1644F4(int);
+extern void func_166384(int*,int,int,int);
+extern int jtbl_00012680;
 extern void func_13D534(int);
 extern int func_0FDB88(int,char*,int);
 extern char str_002CE2A0[];
 extern void func_13C994(char*,int,char*,char*);
+extern void func_142B48(int,int,int,int,int);
+extern int jtbl_0000F6CC;
+extern int jtbl_0000F6D0;
 extern int jtbl_0000E16C;
 extern int jtbl_0000E170;
 extern char str_002CCCA4[];
@@ -300,6 +337,165 @@ void f(short *o,short *x,short *y){ x[0]=o[0x14]; y[0]=o[0x15]; x[1]=o[0x16]; y[
 
 //@ 13D45C -O1
 void f(short *p,short a,short b,short c){ p[0x1C]=c; p[0x1A]=a; p[0x1B]=b; }
+
+//@ 144D54 -O2
+int f(int a,int b){ func_15FA80(a,b); return 0; }
+
+//@ 1450F0 -O2
+int f(int a,int b){ func_15FA88(a,b); return 0; }
+
+//@ 145BA4 -O2
+void f(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=0; p[5]=0; p[6]=0; p[7]=0; }
+
+//@ 145FEC -O2
+void f(int a){ jtbl_000105CC = func_0105C0 - a; func_0105C8 = a; }
+
+//@ 146D60 -O2
+void f(int a,int b,int c){ func_146CE4(c,b); }
+
+//@ 146D7C -O2
+int f(int a,int *p){ int r=func_0FE084(a)+*p+0x159; *p=r; return r; }
+
+//@ 14A0C4 -O2
+void f(void){ data_002EA504=1; jtbl_000107FC=0; jtbl_00010800=0; }
+
+//@ 14A5D4 -O2
+int f(int a){ func_155CA4(a==1); return 0; }
+
+//@ 14A8D4 -O2
+void f(int *p,int i){ int *e=(int*)((char*)p+i*8); func_14A838((int)p,e[2]); e[3]=0; e[2]=0; }
+
+//@ 14A908 -O2
+int f(char *p,int i){ return *(int*)(p+i*8+12); }
+
+//@ 14B918 -O2
+void f(int a,int b,unsigned short c){ func_14B790(a,0,b,c); }
+
+//@ 14BC30 -O2
+void f(int a,int b,unsigned short c){ func_14B790(a,b,0,c); }
+
+//@ 14C030 -O2
+void f(int a,int b,int c){ func_14BF98((int)&jtbl_000109A8,(int)&jtbl_000109AC,a,b,c); }
+
+//@ 14C068 -O2
+int f(void){ return jtbl_000109A8 != 0; }
+
+//@ 14C598 -O2
+int f(int i){ return jtbl_000109C4[i]; }
+
+//@ 14C5B0 -O2
+int f(int i){ return jtbl_000109C8[i]; }
+
+//@ 14C5C8 -O2
+void f(void){ func_14C800(jtbl_000109C4[0]); }
+
+//@ 14D3B8 -O2
+int f(int a){ return func_14D348(a)==1; }
+
+//@ 14E8B0 -O2
+int f(int *p,int *o){ long long v=*(long long*)(p+6); *(long long*)o=v; return 0; }
+
+//@ 14ED8C -O2
+int f(int *p,int *o){ long long v=*(long long*)(p+0xA); *(long long*)o=v; return 0; }
+
+//@ 14F300 -O2
+void f(int a){ func_1F75B0(a); }
+
+//@ 14F31C -O2
+void f(int *p){ *p=0; func_1F75B0((int)p); }
+
+//@ 14F7F4 -O2
+void f(void){ func_14F7B0(0); }
+
+//@ 14F8A0 -O2
+void f(int *a,int *b){ *b=*a; *a=(int)b; }
+
+//@ 14FD88 -O2
+void f(int a){ func_14FDC0(a,0); }
+
+//@ 14FDA4 -O2
+void f(int a){ func_14FDC0(a,1); }
+
+//@ 151624 -O2
+int f(int *p,int v){ func_151768(p[0x24],0,v); return 0; }
+
+//@ 1518CC -O1
+void f(int *p,int a,int b,int c,int d,int e){ p[3]=1; p[8]=a; p[1]=b; p[0xC]=d; p[0xD]=e; ((char*)p)[0x5A]=0; p[0x11]=0; p[0x12]=0; p[4]=0; p[5]=0; ((char*)p)[0x54]=0; p[6]=0; }
+
+//@ 1530A4 -O1
+void f(int *p,int a,int b,int c){ p[1]=c; p[3]=a; p[0]=b; p[2]=0; p[5]=0; p[4]=(int)p; }
+
+//@ 153D78 -O1
+void f(int *p){ p[5]=0; p[0]=0; p[1]=0; p[2]=0; p[3]=0; ((short*)p)[8]=0; }
+
+//@ 155634 -O2
+int f(int a){ return func_1556BC(a)+0x5E8; }
+
+//@ 157370 -O3
+int f(int **p){ int *o=(int*)p[0x12]; return ((int(*)(int*,int))((int*)o[0])[9])(o,1); }
+
+//@ 15747C -O3
+int f(int *p,int *o){ int n=p[0xC]-p[0xA]; if(n<=0){ *o=0; return n; } *o=((int*)p[5])[p[8]]; return n; }
+
+//@ 15755C -O3
+int f(int *p){ return p[0xC]-p[0xA]; }
+
+//@ 157574 -O2
+int f(int *p){ func_1F76D8(p[2],3); return 0; }
+
+//@ 157598 -O2
+int f(int *p){ return func_1F76D8(p[2],1); }
+
+//@ 15763C -O3
+int f(int a){ return func_12C1F8(a)==4; }
+
+//@ 157688 -O2
+int f(int a,int *p){ int r=func_12C72C(a); *p=r; return r; }
+
+//@ 1576B0 -O2
+int f(int a){ return func_12BBE8(a,0); }
+
+//@ 1577FC -O2
+int f(int a){ return func_12C8A4(a)!=0; }
+
+//@ 160584 -O2
+void *f(int *p){ p[0]=0; p[1]=0; p[2]=0; p[3]=0; p[4]=0; return p; }
+
+//@ 160B48 -O2
+void f(int a){ func_1F7778(a*1000); }
+
+//@ 1613C4 -O2
+void f(int a,unsigned char *p,int c,int d,int e,int g,unsigned short *o){ o[4]=(p[0]<<8)|p[1]; }
+
+//@ 16166C -O2
+void f(int a,int b,int c){ func_1616B8(a,1,b,c); }
+
+//@ 161978 -O2
+void f(int *p){ ((void(*)(int))p[0])(p[2]); }
+
+//@ 16199C -O2
+void f(int *p){ ((void(*)(int))p[1])(p[2]); }
+
+//@ 164D80 -O2
+void f(void){ func_1644F4(0); }
+
+//@ 165584 -O3
+void f(int a,int b,int c){ func_166384((int*)jtbl_00012680,a,b,c); }
+
+//@ 13D46C -O3
+void f(short *s,short *a,short *b,short *c){ *a=s[0x1A]; *b=s[0x1B]; *c=s[0x1C]; }
+
+//@ 13D544 -O3
+void f(int *p){ if(p[3]==3) p[3]=0; }
+
+//@ 13FF48 -O3
+void f(int a,int b){ jtbl_0000F6CC=a; jtbl_0000F6D0=b; }
+
+//@ 142B04 -O2
+void f(int a,int b){ func_142B48(a,b,0,0,0); }
+
+//@ 142B28 -O2
+void f(int a,int b,int c){ func_142B48(a,b,c,0,0); }
 
 //@ 131200 -O3
 void f(char*p,int a){ p[0x2C]=a; if(a==1) *(int*)(p+0x14)=0; }

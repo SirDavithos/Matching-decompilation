@@ -82,6 +82,13 @@ extern int data_002E8F50;
 extern int data_002E8F80;
 extern char data_002E8F90[];
 extern void func_122638(int);
+extern void func_157E1C(int,int,int,int,int,int,int,int);
+extern int data_002EA5E8;
+extern void func_15F804(char*,int,int,int);
+extern void func_005430(int,int);
+extern int data_002EA87C;
+extern char jtbl_000011D0[];
+extern char jtbl_00001258[];
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -729,3 +736,30 @@ void func_1228A4(int a,int b,int c){ func_122638(a*10007 + b*7 + c); }
 
 //@ 1228D8 -O2
 void func_1228D8(int a,int b){ func_122638(a*7 + b); }
+
+//@ 157FA4 -O2
+void func_157FA4(int a,int b,int c,int d,int e){ func_157E1C(a,b,c,d,e,0,0,data_002EA5E8); }
+
+//@ 15837C -O2
+float func_15837C(float x){ unsigned u=*(unsigned*)&x & 0x7FFFFFFFu; return *(float*)&u; }
+
+//@ 1595EC -O2
+int func_1595EC(float x){ unsigned u=*(unsigned*)&x & 0x7FFFFFFFu; return (u - 0x7F800000u) >> 31; }
+
+//@ 15CF48 -O2
+int func_15CF48(float x){ unsigned u=*(unsigned*)&x & 0x7FFFFFFFu; return (0x7F800000u - u) >> 31; }
+
+//@ 15D130 -O2
+float func_15D130(float x,float y){ unsigned u=(*(unsigned*)&x & 0x7FFFFFFFu) | (*(unsigned*)&y & 0x80000000u); return *(float*)&u; }
+
+//@ 15F9B8 -O2
+void func_15F9B8(int a,int b,int c){ func_15F804((char*)*(int*)0x2E8574,a,b,c); }
+
+//@ 171F3C -O2
+void func_171F3C(void){ func_005430(data_002EA87C,3); data_002EA87C=0; }
+
+//@ 1DBCAC -O2
+int *func_1DBCAC(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_000011D0; p[8]=0; return p; }
+
+//@ 1DF638 -O2
+int *func_1DF638(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_00001258; p[8]=0; return p; }

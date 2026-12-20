@@ -90,6 +90,8 @@ extern int data_002EA87C;
 extern char jtbl_000011D0[];
 extern char jtbl_00001258[];
 extern void func_00EDC0(int);
+extern void func_1F7288(int,int);
+extern void func_0FC730(int);
 extern void func_0605F8(int*,int);
 extern void func_062C60(int*,int);
 extern void func_0687D8(int*,int);
@@ -788,3 +790,14 @@ void func_068280(int *p){ if(--p[0x10]<=0){ p[0x10]=20; func_0687D8(p,1); } }
 
 //@ 0682D0 -O2
 void func_0682D0(int *p){ if(--p[0x10]<=0){ p[0xB3]=p[0x36]; func_0687D8(p,3); } }
+
+//@ 0C808C -O2
+int func_0C808C(int *p){ if(p[6]) func_1F7288(p[6],0); return 0; }
+//@ 0FD55C -O2
+void func_0FD55C(void){ for(;;) func_0FC730(1); }
+
+//@ 0FD574 -O2
+int func_0FD574(int a){ return a<0 ? -a : a; }
+
+//@ 0FE084 -O2
+int func_0FE084(char *s){ char *p=s; while(*s) s++; return s-p; }

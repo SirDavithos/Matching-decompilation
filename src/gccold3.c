@@ -124,6 +124,23 @@ extern void func_1616B8(int,int,int,int);
 extern void func_1644F4(int);
 extern void func_166384(int*,int,int,int);
 extern int jtbl_00012680;
+extern void func_13F328(int);
+extern void func_13F3A0(int);
+extern void func_13D944(int);
+extern void func_14051C(void);
+extern void func_140574(void);
+extern void func_140590(void);
+extern void func_14054C(void);
+extern int func_137844(int,int,int);
+extern void func_137D38(int,int,int);
+extern void func_137160(int);
+extern int jtbl_0000F390;
+extern int jtbl_0000F658;
+extern char jtbl_000B5010[];
+extern void func_13D438(int,void*,void*);
+extern void func_13D46C(int,void*,void*,void*);
+extern void func_13D414(int,void*,void*);
+extern void func_13D45C(int,int,int,int);
 extern void func_13D534(int);
 extern int func_0FDB88(int,char*,int);
 extern char str_002CE2A0[];
@@ -590,3 +607,36 @@ void f(int*p){ if(!p[1]) p[1]=1; }
 
 //@ 13A8AC -O3
 void f(int*p,int a){ if(!a){ p[0x2B]=0; return; } p[0x2B]=1; }
+
+//@ 1364C4 -Os
+void f(int*p,int a){ if(!p) return; if(!a) return; func_13F328(p[8]); p[1]=a; }
+
+//@ 136508 -Os
+void f(int*p,int a){ if(!p) return; if(!a) return; func_13F3A0(p[8]); p[2]=a; }
+
+//@ 136610 -O2
+void f(int*p,int a){ if(!p) return; if(a<0) return; func_13D944(p[8]); p[3]=a; }
+
+//@ 13731C -O3
+int f(int a,int b,int c){ func_140574(); int r=func_137844(a,b,c); func_140590(); return r; }
+
+//@ 1375E4 -O2
+void f(int a){ func_140574(); func_137160(a); func_140590(); }
+
+//@ 137788 -O2
+void f(int a,int b,int c){ func_140574(); func_137D38(a,b,c); func_140590(); }
+
+//@ 138058 -O3
+void f(void){ func_14051C(); func_140574(); if(!jtbl_0000F390) func_0FDF7C(jtbl_000B5010,0,0xC00); jtbl_0000F390++; func_140590(); }
+
+//@ 1380B8 -O3
+void f(void){ func_140574(); if(--jtbl_0000F390==0){ func_0FDF7C(jtbl_000B5010,0,0xC00); } func_140590(); func_14054C(); }
+
+//@ 1394E0 -O3
+void f(int*p){ if(p[0x2E]) ((void(*)(int))jtbl_0000F658)(p[0x2E]); }
+
+//@ 13A820 -O3
+void f(int*p){ func_13D438((short*)p[2],(short*)((char*)p+0xB0),(short*)((char*)p+0xB4)); func_13D46C((short*)p[2],(short*)((char*)p+0xA6),(short*)((char*)p+0xA8),(short*)((char*)p+0xAA)); }
+
+//@ 13A868 -O2
+void f(int*p){ func_13D414((short*)p[2],(short*)((char*)p+0xB0),(short*)((char*)p+0xB4)); func_13D45C((short*)p[2],*(short*)((char*)p+0xA6),*(short*)((char*)p+0xA8),*(short*)((char*)p+0xAA)); }

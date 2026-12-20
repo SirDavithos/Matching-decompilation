@@ -190,6 +190,24 @@ extern void func_1F7720(void);
 extern void func_14F1C4(void);
 extern int jtbl_000105E0;
 extern int jtbl_000105E4;
+extern void func_14F810(void);
+extern void func_14F850(void);
+extern int func_1518C0(int);
+extern int func_1510C8(int,int);
+extern int func_1527EC(void);
+extern int func_160C50(int,int);
+extern int func_161040(int,int,int);
+extern int func_160F54(int,int,int);
+extern int func_1612A0(int,int,int);
+extern int func_15565C(int);
+extern int jtbl_00010C90[];
+extern int jtbl_00010CB8;
+extern char str_002D1334[];
+extern int func_14FCE0(void);
+extern char data_002D1BB0[];
+extern int func_1556A4(void);
+extern int jtbl_00010F9C;
+extern char str_002D1A6C[];
 extern void func_13D534(int);
 extern int func_0FDB88(int,char*,int);
 extern char str_002CE2A0[];
@@ -767,3 +785,48 @@ void f(void){ func_14F1B0(); func_1F7720(); func_14F1C4(); }
 
 //@ 14F1FC -O2
 void f(void){ func_1F7720(); func_14F1C4(); }
+
+//@ 14F720 -O2
+int f(unsigned i){ if(i>=11) return 0; return jtbl_00010C90[i]; }
+
+//@ 14F7C8 -O2
+void f(void){ func_14F7B0(1); func_14F810(); func_14F850(); }
+
+//@ 14FC84 -O2
+int f(void){ if(!jtbl_00010CB8){ func_142B04(0,str_002D1334); return -1; } func_14FCE0(); ((void(*)(void))func_15FA88)(); jtbl_00010CB8=0; return 0; }
+
+//@ 15135C -O2
+int f(int*p){ int t=p[0x27]; if(t==1){ func_1518C0(p[0x24]); *(char*)((char*)p+0xB9)=(char)t; } else func_1510C8((int)p,0); return 0; }
+
+//@ 1513B0 -O2
+int f(void){ func_15258C(); func_14C5C8(); return 0; }
+
+//@ 151768 -O2
+void f(int*p,int*a,int*b){ if(a) *a=p[5]; if(b) *b=p[6]; }
+
+//@ 15258C -O2
+void f(void){ func_14C800(jtbl_00010CE4[0]); func_14C800(jtbl_00010CE4[1]); }
+
+//@ 1526E4 -O2
+int f(void){ if(!jtbl_00010F9C){ func_142B04(0,str_002D1A6C); return -1; } func_1527EC(); jtbl_00010F9C=0; return 0; }
+
+//@ 153124 -O2
+int f(int a,int b,int c){ int r=func_160C50(a,c); if(r<0) return 0; return func_161040(a,b,r); }
+
+//@ 15317C -O2
+int f(int a,int b,int c){ int r=func_160C50(a,c); if(r<0) return 0; return func_160F54(a,b,r); }
+
+//@ 1531D4 -O2
+int f(int a,int b,int c){ int r=func_160C50(a,c); if(r<0) return 0; return func_1612A0(a,b,r); }
+
+//@ 1532A4 -O2
+int f(char*s){ if(s[0]=='C' && s[1]=='P' && s[2]=='K' && s[3]==' ') return 1; return 0; }
+
+//@ 154068 -O2
+void f(int*p){ if(p[1]){ func_161894(p[1]); p[1]=0; } if(p[0]){ func_161894(p[0]); p[0]=0; } }
+
+//@ 155664 -O2
+int f(void){ return func_15565C(func_1556A4()); }
+
+//@ 155758 -O2
+void f(int*p){ *p=0; ((int*)&jtbl_00010F9C)[2]=(int)data_002D1BB0; }

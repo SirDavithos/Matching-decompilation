@@ -89,6 +89,10 @@ extern void func_005430(int,int);
 extern int data_002EA87C;
 extern char jtbl_000011D0[];
 extern char jtbl_00001258[];
+extern void func_00EDC0(int);
+extern void func_0605F8(int*,int);
+extern void func_062C60(int*,int);
+extern void func_0687D8(int*,int);
 extern void func_00CDA0(int,int,int);
 extern void func_00E8D8(int,int);
 extern char jtbl_0001CE34[];
@@ -763,3 +767,24 @@ int *func_1DBCAC(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_000011D0; p[8]=0; retur
 
 //@ 1DF638 -O2
 int *func_1DF638(int *p){ func_0CF2E4(p); p[7]=(int)jtbl_00001258; p[8]=0; return p; }
+
+//@ 00ECCC -O2
+void func_00ECCC(int *p){ if(--p[0x2C]<0) p[0x2B]=1; func_00EDC0((int)p); }
+
+//@ 0588CC -O2
+void func_0588CC(int **p,unsigned char v){ if(*p) func_0F507C((char*)*p,0xB10,v); }
+
+//@ 0588F8 -O2
+void func_0588F8(int **p,unsigned char v){ if(*p) func_0F507C((char*)*p,0xB0F,v); }
+
+//@ 060048 -O2
+void func_060048(int *p){ if(--p[0x32]<=0) func_0605F8(p,1); }
+
+//@ 062770 -O2
+void func_062770(int *p){ if(--p[0x14]<=0) func_062C60(p,1); }
+
+//@ 068280 -O2
+void func_068280(int *p){ if(--p[0x10]<=0){ p[0x10]=20; func_0687D8(p,1); } }
+
+//@ 0682D0 -O2
+void func_0682D0(int *p){ if(--p[0x10]<=0){ p[0xB3]=p[0x36]; func_0687D8(p,3); } }

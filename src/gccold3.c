@@ -114,6 +114,7 @@ extern void func_1336B8(void);
 extern int jtbl_0000F37C;
 extern char jtbl_000B0290[];
 extern int jtbl_00004DF0;
+extern int jtbl_000105BC;
 extern int func_12C1F8(int);
 extern int func_12C72C(int);
 extern int func_12BBE8(int,int);
@@ -529,6 +530,15 @@ void f(int *p){ if(!p[3]){ p[3]=1; p[4]=0; } }
 
 //@ 1443F0 -O2
 int f(char *p,unsigned n){ int s=0; unsigned i; for(i=0;i<n;i++) s+=p[i]*(i+1); return s; }
+
+//@ 14537C -O1
+void f(int *p){ int *q=(int*)p[9]; p[6]=0; p[7]=0; p[8]=0; if(q) *(char*)q=0; p[0xD]=0; p[0xA]=0; p[3]=0; p[4]=0; p[0xB]=0; p[0xC]=0; p[0xF]=0; p[5]=0; p[0xE]=0; }
+
+//@ 145B48 -O2
+void f(int a){ int *n=*(int**)(*(int*)(jtbl_000105BC+0x3C)); while(n){ n[0xC]=a; n=(int*)n[1]; } }
+
+//@ 14600C -O2
+int f(void){ int c=0; int *n=*(int**)(jtbl_000105BC+4); while(n){ c += n[6]==0; n=(int*)n[1]; } return c; }
 
 //@ 164D80 -O2
 void f(void){ func_1644F4(0); }
